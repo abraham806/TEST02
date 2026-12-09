@@ -1,6 +1,6 @@
 # Gewgui : tournois Battle Royale Call of Duty: Mobile
 
-- `index.html` : landing page (présentation, fonctionnement, fonctionnalités, rôles, prochain tournoi, FAQ), avec des opérateurs originaux illustrés en SVG, sans arrière-plan.
+- `index.html` : landing page (présentation, fonctionnement, fonctionnalités, rôles, prochain tournoi, FAQ), avec les visuels de personnages fournis (détourés, dans `img/`).
 - `app.html` : prototype cliquable de la plateforme (un seul fichier, aucune installation).
 Design « Billet de match » (maquettes dans `maquettes/`) : fond blanc, noir, accent jaune. Grands titres et logo en Coolvetica (Typodermic Fonts, sous-ensemble latin embarqué en woff2), sous-titres en Geist, textes en Inter. Favicon SVG : « G » noir sur carré arrondi jaune en dégradé.
 

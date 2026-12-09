@@ -94,12 +94,15 @@ img, svg { max-width: 100%; display: block; }
 
 /* Scène des opérateurs */
 .stage { position: relative; aspect-ratio: 1 / 1.02; max-width: 100%; }
-.stage .disc { position: absolute; left: 8%; right: 4%; top: 6%; aspect-ratio: 1; border-radius: 50%; background: var(--ticket-yellow); }
+.stage .disc { position: absolute; left: 6%; right: 6%; top: 4%; aspect-ratio: 1; border-radius: 50%; background: var(--ticket-yellow); }
 .stage .disc::after { content: ""; position: absolute; inset: 9%; border-radius: 50%; border: 2px dashed rgb(11 11 12 / .18); }
-.op { position: absolute; bottom: 0; filter: drop-shadow(0 30px 30px rgb(11 11 12 / .28)); }
-.op.a { left: 22%; width: 62%; z-index: 3; }
-.op.b { left: -4%; width: 48%; z-index: 2; bottom: 4%; }
-.op.c { right: -6%; width: 46%; z-index: 2; bottom: 6%; }
+.stage { aspect-ratio: 1 / 1.05; }
+.op { position: absolute; bottom: 0; height: auto; filter: drop-shadow(0 26px 24px rgb(11 11 12 / .28)); }
+.op.a { left: 38%; height: 100%; width: auto; z-index: 3; }
+.op.b { left: 2%; height: 80%; width: auto; z-index: 2; bottom: 0; -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent); mask-image: linear-gradient(to bottom, #000 78%, transparent); }
+.op.c { right: -8%; height: 82%; width: auto; z-index: 4; bottom: 0; }
+.head-split { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; }
+.op-side { height: 300px; width: auto; margin-bottom: 36px; filter: drop-shadow(0 20px 20px rgb(11 11 12 / .2)); }
 .float-tk { position: absolute; z-index: 5; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 40px -16px rgb(11 11 12 / .35); padding: 12px 14px; font-size: .78rem; }
 .float-tk b { display: block; font: 600 .95rem var(--font-display); letter-spacing: -.02em; }
 .float-tk.t1 { left: 0; top: 12%; animation: bob 6s ease-in-out infinite; }
@@ -194,7 +197,7 @@ section.block { padding-block: 96px; }
 .final p { color: var(--faint); max-width: 30rem; }
 .final .row { margin-top: 10px; }
 .final .op-wrap { position: relative; align-self: end; height: 100%; min-height: 320px; }
-.final .op-wrap svg { position: absolute; bottom: 0; right: 8%; width: 86%; filter: drop-shadow(0 20px 40px rgb(0 0 0 / .5)); }
+.final .op-wrap img { position: absolute; bottom: 0; right: 4%; width: 96%; height: auto; filter: drop-shadow(0 20px 40px rgb(0 0 0 / .5)); }
 .final .count { display: flex; gap: 8px; }
 .final .count div { background: #1a1a1d; border: 1px solid #26262b; border-radius: 14px; padding: 10px 14px; text-align: center; min-width: 70px; }
 .final .count b { display: block; font: 600 1.5rem/1.1 var(--font-data); color: var(--y); }
@@ -227,7 +230,9 @@ footer small { color: var(--faint); font-size: .78rem; max-width: 52rem; line-he
   .final .box { grid-template-columns: 1fr; }
   .final .txt { padding: 40px 28px 0; }
   .final .op-wrap { min-height: 300px; }
-  .final .op-wrap svg { right: 50%; transform: translateX(50%); width: 70%; max-width: 360px; }
+  .final .op-wrap img { right: 50%; transform: translateX(50%); width: 80%; max-width: 420px; }
+  .op-side { display: none; }
+  .head-split { grid-template-columns: 1fr; }
   section.block { padding-block: 72px; }
 }
 @media (max-width: 560px) {
@@ -241,16 +246,6 @@ footer small { color: var(--faint); font-size: .78rem; max-width: 52rem; line-he
 </style>
 </head>
 <body>
-
-<!-- Opérateurs originaux Gewgui (illustrations maison, sans arrière-plan) -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <linearGradient id="visor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset=".5" stop-color="#ffc400"/><stop offset="1" stop-color="#ff9d00"/></linearGradient>
-    <linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2b30"/><stop offset="1" stop-color="#121214"/></linearGradient>
-    <linearGradient id="cloth2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3a40"/><stop offset="1" stop-color="#18181b"/></linearGradient>
-    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffc400" stop-opacity="0"/><stop offset="1" stop-color="#ffc400" stop-opacity=".85"/></linearGradient>
-  </defs>
-</svg>
 
 <header class="nav" id="nav">
   <div class="wrap">
@@ -280,67 +275,12 @@ footer small { color: var(--faint); font-size: .78rem; max-width: 52rem; line-he
         </div>
       </div>
 
-      <div class="stage" aria-label="Trois opérateurs du squad Gewgui">
+      <div class="stage" role="img" aria-label="Trois opérateurs Call of Duty: Mobile devant un disque jaune">
         <div class="disc"></div>
 
-        <!-- Opérateur B : éclaireur à capuche -->
-        <svg class="op b" viewBox="0 0 400 500" aria-hidden="true">
-          <path d="M30 500C38 410 96 362 200 354c104 8 162 56 170 146z" fill="url(#cloth)"/>
-          <path d="M96 500c8-58 40-98 104-104 64 6 96 46 104 104z" fill="#202024"/>
-          <path d="M200 92c-74 0-118 58-118 140 0 54 18 98 46 128l144 0c28-30 46-74 46-128 0-82-44-140-118-140z" fill="url(#cloth2)"/>
-          <path d="M200 132c-50 0-80 42-80 104 0 40 14 74 36 96h88c22-22 36-56 36-96 0-62-30-104-80-104z" fill="#0d0d0f"/>
-          <path d="M148 330c16 20 34 30 52 30s36-10 52-30l20 40c-20 18-46 28-72 28s-52-10-72-28z" fill="#3a3a40"/>
-          <path d="M140 360c20 14 40 20 60 20s40-6 60-20" stroke="#4a4a52" stroke-width="5" fill="none" stroke-linecap="round"/>
-          <circle cx="170" cy="236" r="22" fill="#1a1a1d"/><circle cx="230" cy="236" r="22" fill="#1a1a1d"/>
-          <circle cx="170" cy="236" r="15" fill="url(#visor)"/><circle cx="230" cy="236" r="15" fill="url(#visor)"/>
-          <rect x="186" y="230" width="28" height="9" rx="4" fill="#1a1a1d"/>
-          <circle cx="165" cy="230" r="4" fill="#fff" opacity=".7"/><circle cx="225" cy="230" r="4" fill="#fff" opacity=".7"/>
-          <path d="M318 232c0 54-18 98-46 128" stroke="url(#rim)" stroke-width="5" fill="none" stroke-linecap="round"/>
-        </svg>
-
-        <!-- Opérateur C : opérateur radio, casquette et casque audio -->
-        <svg class="op c" viewBox="0 0 400 500" aria-hidden="true">
-          <path d="M34 500c8-90 66-138 166-146 100 8 158 56 166 146z" fill="url(#cloth)"/>
-          <path d="M120 500l10-86c22-14 48-20 70-20s48 6 70 20l10 86z" fill="#26262b"/>
-          <rect x="146" y="420" width="44" height="30" rx="6" fill="#34343a"/><rect x="210" y="420" width="44" height="30" rx="6" fill="#34343a"/>
-          <path d="M168 292h64l6 70h-76z" fill="#232327"/>
-          <ellipse cx="200" cy="236" rx="64" ry="78" fill="#1c1c20"/>
-          <path d="M136 236c0-58 30-90 64-90s64 32 64 90v6H136z" fill="#141416"/>
-          <path d="M128 200c6-46 36-72 72-72s66 26 72 72z" fill="#2c2c32"/>
-          <path d="M124 200h152c0 8-4 12-12 12H136c-8 0-12-4-12-12z" fill="#ffc400"/>
-          <path d="M262 196c26 0 48 6 58 14-8 6-28 8-58 6z" fill="#2c2c32"/>
-          <rect x="150" y="232" width="100" height="24" rx="12" fill="#0b0b0c"/>
-          <rect x="158" y="238" width="38" height="12" rx="6" fill="url(#visor)" opacity=".9"/><rect x="204" y="238" width="38" height="12" rx="6" fill="url(#visor)" opacity=".9"/>
-          <path d="M152 270c14 30 30 44 48 44s34-14 48-44v26c-12 22-28 34-48 34s-36-12-48-34z" fill="#2e2e34"/>
-          <g fill="#3a3a40"><rect x="188" y="286" width="24" height="4" rx="2"/><rect x="188" y="294" width="24" height="4" rx="2"/><rect x="188" y="302" width="24" height="4" rx="2"/></g>
-          <path d="M130 180c0-40 30-66 70-66s70 26 70 66" stroke="#3a3a40" stroke-width="10" fill="none"/>
-          <rect x="114" y="208" width="30" height="54" rx="12" fill="#34343a"/><rect x="256" y="208" width="30" height="54" rx="12" fill="#34343a"/>
-          <path d="M132 258c4 24 22 40 48 44" stroke="#4a4a52" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="182" cy="302" r="6" fill="#ffc400"/>
-          <path d="M286 236c-2 40-20 70-40 86" stroke="url(#rim)" stroke-width="5" fill="none" stroke-linecap="round"/>
-        </svg>
-
-        <!-- Opérateur A : chef de squad, casque et visière -->
-        <svg class="op a" viewBox="0 0 400 500" aria-hidden="true">
-          <path d="M24 500c10-98 74-148 176-156 102 8 166 58 176 156z" fill="url(#cloth)"/>
-          <path d="M108 500l12-96c24-16 52-22 80-22s56 6 80 22l12 96z" fill="#232327"/>
-          <path d="M120 404c24-16 52-22 80-22s56 6 80 22" stroke="#34343a" stroke-width="10" fill="none"/>
-          <rect x="132" y="430" width="40" height="40" rx="6" fill="#2e2e34"/><rect x="180" y="430" width="40" height="40" rx="6" fill="#2e2e34"/><rect x="228" y="430" width="40" height="40" rx="6" fill="#2e2e34"/>
-          <rect x="250" y="404" width="30" height="20" rx="4" fill="#ffc400"/>
-          <path d="M162 290h76l8 76h-92z" fill="#1d1d21"/>
-          <ellipse cx="200" cy="244" rx="64" ry="80" fill="#1a1a1e"/>
-          <path d="M132 240c0-72 30-104 68-104s68 32 68 104v10H132z" fill="#2a2a30"/>
-          <path d="M128 250c0-80 32-118 72-118s72 38 72 118h-12c0-70-26-104-60-104s-60 34-60 104z" fill="#34343a"/>
-          <rect x="124" y="244" width="152" height="12" rx="6" fill="#3e3e45"/>
-          <rect x="184" y="132" width="32" height="30" rx="7" fill="#3e3e45"/><rect x="190" y="118" width="20" height="18" rx="5" fill="#2a2a30"/>
-          <rect x="116" y="214" width="20" height="50" rx="8" fill="#3e3e45"/><rect x="264" y="214" width="20" height="50" rx="8" fill="#3e3e45"/>
-          <rect x="146" y="234" width="108" height="36" rx="18" fill="#0b0b0c"/>
-          <rect x="151" y="238" width="98" height="28" rx="14" fill="url(#visor)"/>
-          <path d="M162 246c18-5 44-6 64-2" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/>
-          <path d="M150 284c16 32 32 46 50 46s34-14 50-46v28c-12 22-30 34-50 34s-38-12-50-34z" fill="#2c2c32"/>
-          <path d="M168 300h64" stroke="#3a3a40" stroke-width="4" stroke-linecap="round"/>
-          <path d="M276 250c-2 46-22 82-50 96" stroke="url(#rim)" stroke-width="6" fill="none" stroke-linecap="round"/>
-          <path d="M356 470c-6-50-30-84-70-104" stroke="url(#rim)" stroke-width="6" fill="none" stroke-linecap="round"/>
-        </svg>
+        <img class="op b" src="img/op-masque.webp" alt="" width="451" height="874" fetchpriority="high">
+        <img class="op c" src="img/op-argent.webp" alt="" width="646" height="1100">
+        <img class="op a" src="img/op-bras-croises.webp" alt="" width="364" height="1100" fetchpriority="high">
 
         <div class="float-tk t1"><span class="k">Lobby · BR Cup Saison 2</span><b>18 / 25 squads</b></div>
         <div class="float-tk t2"><span class="rank">1</span><span><b style="display:inline">Phantom Wolves</b><br><span class="k">72 pts · 30 kills</span></span></div>
@@ -357,7 +297,7 @@ footer small { color: var(--faint); font-size: .78rem; max-width: 52rem; line-he
 
   <section class="block" id="comment">
     <div class="wrap">
-      <div class="head"><span class="eyebrow">Comment ça marche</span><h2 class="title">Trois étapes entre ton squad et le lobby.</h2><p>Fini les inscriptions par Google Forms et les classements recopiés à la main. Tout se passe au même endroit, du premier message au podium.</p></div>
+      <div class="head-split"><div class="head"><span class="eyebrow">Comment ça marche</span><h2 class="title">Trois étapes entre ton squad et le lobby.</h2><p>Fini les inscriptions par Google Forms et les classements recopiés à la main. Tout se passe au même endroit, du premier message au podium.</p></div><img class="op-side" src="img/op-casquette.webp" alt="" width="232" height="716" loading="lazy"></div>
       <div class="steps">
         <div class="step"><h3>Crée ton compte chef de clan</h3><p>Pseudo, UID et nom du clan. Le type de compte décide de ce que tu vois : joueur, chef de clan ou organisateur.</p><div class="mini"><div class="mini-row"><span>Phantom Wolves</span><span>PWV</span></div><div class="mini-row"><span>PWV Kaizen · chef</span><span>6728…0000</span></div></div></div>
         <div class="step"><h3>Inscris ton squad</h3><p>4 titulaires et jusqu'à 4 remplaçants, avec leurs UID. Gewgui bloque les doublons et l'organisateur valide ta place.</p><div class="mini"><div class="mini-row"><span>BR Cup Saison 2</span><span class="pill ok">Validée</span></div><div class="mini-row"><span>Code du salon</span><span>reçu 15 min avant</span></div></div></div>
@@ -424,23 +364,7 @@ footer small { color: var(--faint); font-size: .78rem; max-width: 52rem; line-he
           <div class="count" id="count" aria-label="Compte à rebours avant le tournoi"><div><b id="cd-d">14</b><span>jours</span></div><div><b id="cd-h">00</b><span>heures</span></div><div><b id="cd-m">00</b><span>min</span></div><div><b id="cd-s">00</b><span>sec</span></div></div>
           <div class="row"><a class="btn y" href="app.html">Inscrire mon squad <i>→</i></a><a class="btn ghost-d" href="app.html">Voir le règlement</a></div>
         </div>
-        <div class="op-wrap">
-          <svg viewBox="0 0 400 500" aria-hidden="true">
-            <path d="M24 500c10-98 74-148 176-156 102 8 166 58 176 156z" fill="url(#cloth)"/>
-            <path d="M108 500l12-96c24-16 52-22 80-22s56 6 80 22l12 96z" fill="#232327"/>
-            <rect x="250" y="404" width="30" height="20" rx="4" fill="#ffc400"/>
-            <path d="M162 290h76l8 76h-92z" fill="#1d1d21"/>
-            <ellipse cx="200" cy="244" rx="64" ry="80" fill="#1a1a1e"/>
-            <path d="M128 250c0-80 32-118 72-118s72 38 72 118h-12c0-70-26-104-60-104s-60 34-60 104z" fill="#34343a"/>
-            <path d="M132 240c0-72 30-104 68-104s68 32 68 104v10H132z" fill="#2a2a30"/>
-            <rect x="124" y="244" width="152" height="12" rx="6" fill="#3e3e45"/>
-            <rect x="184" y="132" width="32" height="30" rx="7" fill="#3e3e45"/>
-            <rect x="116" y="214" width="20" height="50" rx="8" fill="#3e3e45"/><rect x="264" y="214" width="20" height="50" rx="8" fill="#3e3e45"/>
-            <rect x="146" y="234" width="108" height="36" rx="18" fill="#0b0b0c"/><rect x="151" y="238" width="98" height="28" rx="14" fill="url(#visor)"/>
-            <path d="M150 284c16 32 32 46 50 46s34-14 50-46v28c-12 22-30 34-50 34s-38-12-50-34z" fill="#2c2c32"/>
-            <path d="M276 250c-2 46-22 82-50 96" stroke="url(#rim)" stroke-width="6" fill="none" stroke-linecap="round"/>
-          </svg>
-        </div>
+        <div class="op-wrap"><img src="img/op-sniper.webp" alt="" width="470" height="525" loading="lazy"></div>
       </div>
     </div>
   </section>
@@ -465,7 +389,7 @@ footer small { color: var(--faint); font-size: .78rem; max-width: 52rem; line-he
       <a class="logo" href="#top" aria-label="Gewgui"><svg aria-hidden="true" viewBox="0 0 64 64"><defs><linearGradient id="lgm2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset=".55" stop-color="#ffc400"/><stop offset="1" stop-color="#ffb000"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lgm2)"/><path d="M44.6 21.4A16 16 0 1 0 48 33H34" fill="none" stroke="#0b0b0c" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Gewgui</b></a>
       <nav><a href="app.html">Tournois</a><a href="#comment">Comment ça marche</a><a href="#fonctions">Fonctionnalités</a><a href="#faq">FAQ</a></nav>
     </div>
-    <small>Gewgui est une plateforme communautaire indépendante, non affiliée à Activision ni à TiMi Studio Group. Call of Duty et Call of Duty: Mobile sont des marques de leurs propriétaires respectifs. Les opérateurs illustrés sont des créations originales Gewgui.</small>
+    <small>Gewgui est une plateforme communautaire indépendante, non affiliée à Activision ni à TiMi Studio Group. Call of Duty et Call of Duty: Mobile sont des marques de leurs propriétaires respectifs. Les visuels des personnages appartiennent à leurs ayants droit.</small>
   </div>
 </footer>
 
