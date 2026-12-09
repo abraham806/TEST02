@@ -28,6 +28,15 @@ Le rôle vient du compte, choisi à la création (Joueur ou Chef de clan). Les c
 | Chef de clan | Tournois · Mon clan · Profil | Inscrire son squad (4 titulaires + jusqu'à 4 remplaçants) et suivre la validation |
 | Organisateur | Tournois · Gestion · Profil | Créer un tournoi et son barème, valider les squads, publier la liste, saisir les parties, choisir le MVP, gérer les lives et publier les résultats |
 
+## Interface de l'application (mode sombre en relief)
+
+- Thème sombre : cartes en relief, zones creusées, halos lumineux, un seul accent en dégradé jaune vers orangé (maquette : `maquettes/d-sombre-relief.png`).
+- Accueil : recherche, filtre LIVE, sélecteur de dates, carte vedette (tournoi en direct ou prochain tournoi), lignes de tournois avec favoris.
+- Page tournoi : onglets Carte (en direct), Équipes, Classement, Live, Règles.
+- Carte de la zone : squads en vie et éliminés, alimentée par le suivi en direct de l'organisateur (chaque élimination remplit la place du squad dans la saisie de la partie).
+- Nouveaux onglets : Classement de saison (cumul des tournois terminés) et Lives (directs et rediffusions).
+- Navigation : barre flottante à 5 onglets sur mobile, barre en haut sur PC.
+
 ## Versions PC et mobile
 
 - Mobile : colonne unique, dock noir flottant en bas.
