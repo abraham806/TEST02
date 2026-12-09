@@ -1,7 +1,9 @@
 # Gewgui : tournois Battle Royale Call of Duty: Mobile
 
 Prototype cliquable (`index.html`, un seul fichier, aucune installation) de la plateforme de tournois et scrims de la communauté.
-Design « Billet de match » (maquettes dans `maquettes/`) : fond blanc, noir, accent jaune, titres en Geist, textes en Inter.
+Design « Billet de match » (maquettes dans `maquettes/`) : fond blanc, noir, accent jaune. Grands titres et logo en Coolvetica (Typodermic Fonts, sous-ensemble latin embarqué en woff2), sous-titres en Geist, textes en Inter. Favicon SVG : « G » noir sur carré arrondi jaune en dégradé.
+
+En ligne : https://gewgui.vercel.app
 
 > Prototype : pas encore de serveur. Comptes et données sont des exemples enregistrés dans le navigateur (localStorage).
 
