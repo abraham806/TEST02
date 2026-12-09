@@ -25,6 +25,17 @@ Le rôle vient du compte, choisi à la création (Joueur ou Chef de clan). Les c
 | Chef de clan | Tournois · Mon clan · Profil | Inscrire son squad (4 titulaires + jusqu'à 4 remplaçants) et suivre la validation |
 | Organisateur | Tournois · Gestion · Profil | Créer un tournoi et son barème, valider les squads, publier la liste, saisir les parties, choisir le MVP, gérer les lives et publier les résultats |
 
+## Versions PC et mobile
+
+- Mobile : colonne unique, dock noir flottant en bas.
+- PC (écran de 960 px et plus) : barre de navigation en haut, billets sur 2 colonnes, page tournoi en 2 colonnes (contenu à gauche, billet + inscription + code du salon à droite, collant au défilement).
+
+## Fonctions ajoutées
+
+- Code du salon : l'organisateur saisit l'ID et le mot de passe dans Publication. Seuls les squads validés (et les organisateurs) le voient, avec un bouton pour le copier.
+- Compte à rebours avant le début sur les tournois à venir.
+- Bouton « Copier le classement » sur la page résultats : texte prêt à coller dans WhatsApp ou Discord (top 10 + MVP).
+
 ## Contrôles automatiques
 
 - Inscription : 4 titulaires obligatoires, UID de 6 à 20 chiffres, pas d'UID en double dans l'équipe ni déjà inscrit dans une autre équipe du tournoi.

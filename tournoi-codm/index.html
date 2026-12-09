@@ -301,9 +301,71 @@ input.uid { font-family: var(--font-data); font-size: .85rem; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: #fff; padding: 11px 18px; border-radius: 99px; font: 500 .85rem var(--font-body); z-index: 40; max-width: calc(100% - 32px); box-shadow: 0 10px 30px rgb(0 0 0 / .2); text-align: center; }
 .foot { margin-top: 10px; font-size: .74rem; color: var(--faint); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .foot button { background: none; border: 0; padding: 0; font: 600 .74rem var(--font-body); color: var(--muted); text-decoration: underline; }
+
+/* Code du salon, compte à rebours, partage */
+.salon { border-radius: 18px; background: var(--fg); color: #fff; padding: 14px 16px; display: grid; gap: 8px; }
+.salon small { color: var(--y); font: 600 .68rem var(--font-body); letter-spacing: .08em; text-transform: uppercase; }
+.salon .codes { display: flex; gap: 18px; flex-wrap: wrap; }
+.salon .codes div { display: grid; gap: 1px; }
+.salon .codes span { font-size: .7rem; color: var(--faint); }
+.salon .codes b { font: 600 1.15rem var(--font-data); letter-spacing: .02em; }
+.salon .btn { background: #1d1d20; border-color: #2a2a2e; color: #fff; justify-self: start; }
+.salon-lock { border: 1px dashed var(--line-strong); border-radius: 18px; padding: 12px 14px; font-size: .8rem; color: var(--muted); display: flex; gap: 10px; align-items: center; }
+.count { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.count div { background: var(--soft); border-radius: 12px; padding: 8px 0 6px; text-align: center; }
+.count b { display: block; font: 600 1.25rem/1.1 var(--font-data); letter-spacing: -.04em; }
+.count span { font-size: .64rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.count-label { font-size: .74rem; color: var(--muted); }
+.t-layout { display: flex; flex-direction: column; gap: 18px; }
+.t-side, .t-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.tk-grid { display: grid; gap: 14px; }
+.req-grid { display: grid; gap: 10px; align-items: start; }
+.topbar { display: none; }
+
+/* ---------- Version PC ---------- */
+@media (min-width: 960px) {
+  body { background: #fafaf8; }
+  .topbar { display: block; position: sticky; top: 0; z-index: 30; background: rgb(255 255 255 / .9); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+  .topbar .in { max-width: 1160px; margin: 0 auto; padding: 12px 32px; display: flex; align-items: center; gap: 28px; }
+  .topbar nav { display: flex; gap: 4px; }
+  .topbar nav button { border: 0; background: none; padding: 8px 14px; border-radius: 99px; font: 600 .86rem var(--font-body); color: var(--muted); display: inline-flex; gap: 8px; align-items: center; }
+  .topbar nav button svg { width: 17px; height: 17px; }
+  .topbar nav button:hover { color: var(--fg); }
+  .topbar nav button[aria-current="page"] { background: var(--fg); color: #fff; }
+  .topbar nav button[aria-current="page"] svg { color: var(--y); }
+  .topbar .acc { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .topbar .me { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 4px 4px 4px 14px; text-align: left; }
+  .topbar .me b { display: block; font: 600 .84rem var(--font-body); }
+  .topbar .me small { display: block; font-size: .7rem; color: var(--muted); }
+  .topbar .av { width: 34px; height: 34px; }
+  .dock, .home-head { display: none; }
+  .app { max-width: 1160px; padding: 32px 32px 64px; gap: 22px; }
+  .v-mine, .v-profile { max-width: 760px; }
+  .v-login, .v-signup, .v-register, .v-create { max-width: 520px; }
+  .v-login .bar-top, .v-signup .bar-top { display: none; }
+  .title { font-size: 2.6rem; }
+  .days { max-width: 620px; }
+  .tk-grid { grid-template-columns: 1fr 1fr; }
+  .tk.live .top { padding: 26px 30px 22px; }
+  .tk.live .big { font-size: 2.4rem; }
+  .tk.live .mini { gap: 34px; font-size: .82rem; }
+  .tk.live .mini b { font-size: 1.1rem; }
+  .tk.live .stub { padding: 14px 30px 18px; }
+  .v-tournoi .cover { margin: 0; border-radius: 30px; min-height: 280px; padding: 22px 34px 36px; }
+  .v-tournoi .cover h1 { font-size: 3.2rem; }
+  .t-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; }
+  .t-side { grid-column: 2; grid-row: 1; position: sticky; top: 86px; }
+  .t-main { grid-column: 1; grid-row: 1; }
+  .sheet { margin-top: 0; }
+  .req-grid { grid-template-columns: 1fr 1fr; }
+  .v-manage .panel { max-width: 100%; }
+  .v-manage form[data-form="game"], .v-manage form[data-form="infos"], .v-manage form[data-form="mvp"] { max-width: 720px; }
+  .toast { bottom: 32px; }
+}
 </style>
 </head>
 <body>
+<header class="topbar" id="topbar"></header>
 <main class="app" id="app"></main>
 <nav class="dock" id="dock" aria-label="Navigation"></nav>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -311,7 +373,7 @@ input.uid { font-family: var(--font-data); font-size: .85rem; }
 <script>
 (function () {
   "use strict";
-  const KEY = "gewgui-br-v1";
+  const KEY = "gewgui-br-v2";
   const ROLES = { joueur: "Joueur", chef: "Chef de clan", orga: "Organisateur", invite: "Visiteur" };
   const STATUTS = {
     inscriptions: { label: "Inscriptions ouvertes", cls: "ok" },
@@ -355,7 +417,7 @@ input.uid { font-family: var(--font-data); font-size: .85rem; }
   function seed() {
     const all25 = Array.from({ length: 25 }, (_, i) => i);
     const base = () => ({ slots: 25, teamSize: 4, subs: 4, parties: 3, map: "Isolated", bareme: BAREME.slice(), killPts: 1, regles: RULES.slice() });
-    const live = Object.assign(base(), { id: "t13", nom: "Scrim BR Hebdo #13", date: iso(0), heure: "20:00", prize: "10 000 CP + rôle Champion", description: "Scrim hebdomadaire Battle Royale en squad. 25 équipes, 3 parties, classement au cumul des points de placement et des kills.", statut: "en_cours", listePubliee: true, lives: [{ titre: "Live du scrim (exemple, remplace par ton lien)", url: "https://www.youtube.com/@CallofDutyMobile" }], resultats: { parties: mkGames("t13", all25, 1, 13), mvp: null, publie: false } });
+    const live = Object.assign(base(), { id: "t13", nom: "Scrim BR Hebdo #13", date: iso(0), heure: "20:00", prize: "10 000 CP + rôle Champion", description: "Scrim hebdomadaire Battle Royale en squad. 25 équipes, 3 parties, classement au cumul des points de placement et des kills.", statut: "en_cours", listePubliee: true, salon: { id: "7741 2093", mdp: "GW13" }, lives: [{ titre: "Live du scrim (exemple, remplace par ton lien)", url: "https://www.youtube.com/@CallofDutyMobile" }], resultats: { parties: mkGames("t13", all25, 1, 13), mvp: null, publie: false } });
     const cup = Object.assign(base(), { id: "cup2", nom: "BR Cup Saison 2", date: iso(14), heure: "18:00", prize: "50 000 FCFA", description: "La grande compétition Battle Royale de la saison. 25 squads, 3 parties sur Isolated. Les places sont attribuées dans l'ordre de validation.", statut: "inscriptions", listePubliee: false, bareme: [20, 14, 10, 8, 6, 5, 4, 3, 2, 1], killPts: 1, lives: [], resultats: { parties: [], mvp: null, publie: false } });
     const next = Object.assign(base(), { id: "t14", nom: "Scrim BR Hebdo #14", date: iso(7), heure: "20:00", prize: "10 000 CP + rôle Champion", description: "Scrim hebdomadaire Battle Royale en squad.", statut: "inscriptions", listePubliee: true, lives: [], resultats: { parties: [], mvp: null, publie: false } });
     const done = Object.assign(base(), { id: "t12", nom: "Scrim BR Hebdo #12", date: iso(-7), heure: "20:00", prize: "10 000 CP + rôle Champion", description: "Scrim hebdomadaire Battle Royale en squad.", statut: "termine", listePubliee: true, lives: [{ titre: "Rediffusion du scrim (exemple)", url: "https://www.youtube.com/@CallofDutyMobile" }], resultats: { parties: mkGames("t12", all25, 3, 12), mvp: null, publie: true } });
@@ -403,6 +465,37 @@ input.uid { font-family: var(--font-data); font-size: .85rem; }
   function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 2600); }
   function plural(n, w) { return n + " " + w + (n > 1 ? "s" : ""); }
   function ago(ts) { const h = Math.round((Date.now() - ts) / 3600e3); return h < 1 ? "à l'instant" : h < 24 ? "il y a " + h + " h" : "il y a " + Math.round(h / 24) + " j"; }
+  function countdown(t) {
+    const ms = new Date(t.date + "T" + (t.heure || "00:00") + ":00").getTime() - Date.now();
+    if (!(ms > 0)) return "";
+    const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+    return '<div><div class="count-label">Début dans</div><div class="count" style="margin-top:6px"><div><b>' + d + '</b><span>jours</span></div><div><b>' + String(h).padStart(2, "0") + '</b><span>heures</span></div><div><b>' + String(m).padStart(2, "0") + '</b><span>min</span></div><div><b>' + esc(t.heure) + "</b><span>heure</span></div></div></div>";
+  }
+  function salonHtml(t) {
+    const mine = myTeam(t);
+    if (!t.salon || !t.salon.id || t.statut === "termine") return "";
+    if (role() === "orga" || (mine && mine.statut === "validee"))
+      return '<div class="salon"><small>Code du salon' + (role() === "orga" ? " · visible par les squads validés" : "") + '</small><div class="codes"><div><span>ID du salon</span><b>' + esc(t.salon.id) + "</b></div>" + (t.salon.mdp ? '<div><span>Mot de passe</span><b>' + esc(t.salon.mdp) + "</b></div>" : "") + '</div><button class="btn" data-act="copySalon" data-id="' + t.id + '">Copier le code</button></div>';
+    if (role() === "chef" && mine) return '<div class="salon-lock">Le code du salon s\'affichera ici dès que ton squad sera validé.</div>';
+    return "";
+  }
+  function copyText(txt, ok) {
+    const done = () => toast(ok);
+    try { navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, ok)); } catch (e) { fallbackCopy(txt, ok); }
+  }
+  function fallbackCopy(txt, ok) {
+    const ta = document.createElement("textarea"); ta.value = txt; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let res = false; try { res = document.execCommand("copy"); } catch (e) { res = false; }
+    ta.remove(); toast(res ? ok : "Copie impossible ici : sélectionne le texte à la main.");
+  }
+  function resultsText(t) {
+    const st = standings(t), mvp = t.resultats.mvp, medals = ["🥇", "🥈", "🥉"];
+    let txt = "🏆 " + t.nom + " · Résultats\n" + fmtDate(t.date, { weekday: "long", day: "numeric", month: "long" }) + " · " + plural(st.length, "équipe") + " · " + plural(t.resultats.parties.length, "partie") + "\n\n";
+    st.slice(0, 10).forEach((r, i) => { const x = teamById(r.teamId); txt += (medals[i] || (i + 1) + ".") + " " + (x ? x.nom : "?") + " — " + r.total + " pts (" + r.kills + " kills)\n"; });
+    if (mvp && mvp.joueur) txt += "\n⭐ MVP : " + mvp.joueur + (mvp.kills ? " · " + mvp.kills + " kills" : "") + "\n";
+    return txt + "\nClassement complet sur Gewgui";
+  }
   function subsLabel(n) { return n ? "+ " + n + " rempl." : ""; }
   function standings(t, teams) {
     const rows = {};
@@ -449,8 +542,8 @@ input.uid { font-family: var(--font-data); font-size: .85rem; }
   /* ---------- Accueil ---------- */
   function headerHome() {
     const u = me();
-    if (u) return '<div class="hello"><div><small>Salut,</small><b>' + esc(u.pseudo) + '</b></div><button class="av" data-go="profile" aria-label="Mon profil">' + esc(initials(u.pseudo)) + "</button></div>";
-    return '<div class="hello"><span class="logo"><i>G</i>Gewgui</span><div class="row"><button class="btn" data-go="login">Connexion</button><button class="btn dark" data-go="signup">Créer un compte</button></div></div>';
+    if (u) return '<div class="hello home-head"><div><small>Salut,</small><b>' + esc(u.pseudo) + '</b></div><button class="av" data-go="profile" aria-label="Mon profil">' + esc(initials(u.pseudo)) + "</button></div>";
+    return '<div class="hello home-head"><span class="logo"><i>G</i>Gewgui</span><div class="row"><button class="btn" data-go="login">Connexion</button><button class="btn dark" data-go="signup">Créer un compte</button></div></div>';
   }
   function dateBlock(d) { const o = dateObj(d); return '<div class="date"><span>' + MONTHS[o.getMonth()] + "</span><b>" + String(o.getDate()).padStart(2, "0") + "</b></div>"; }
   function liveTicket(t) {
@@ -490,8 +583,8 @@ input.uid { font-family: var(--font-data); font-size: .85rem; }
     let html = headerHome() + '<h1 class="title">Tournois</h1><div class="days">' + days + "</div>";
     if (ui.day && !pool.length) html += '<div class="empty"><h3>Aucun tournoi ce jour-là</h3><p>Touche à nouveau la date pour voir tous les tournois.</p></div>';
     html += lives.map(liveTicket).join("");
-    if (upcoming.length) html += '<div class="sec"><h2>À venir</h2><span>' + plural(upcoming.length, "tournoi") + "</span></div>" + upcoming.map(listTicket).join("");
-    if (done.length) html += '<div class="sec"><h2>Terminés</h2></div>' + done.map(listTicket).join("");
+    if (upcoming.length) html += '<div class="sec"><h2>À venir</h2><span>' + plural(upcoming.length, "tournoi") + '</span></div><div class="tk-grid">' + upcoming.map(listTicket).join("") + "</div>";
+    if (done.length) html += '<div class="sec"><h2>Terminés</h2></div><div class="tk-grid">' + done.map(listTicket).join("") + "</div>";
     return html + '<div class="foot"><span>Prototype : données d\'exemple enregistrées dans ce navigateur.</span><button data-act="reset">' + (ui.resetArmed ? "Confirmer la réinitialisation" : "Réinitialiser") + "</button></div>";
   }
 
@@ -510,10 +603,11 @@ input.uid { font-family: var(--font-data); font-size: .85rem; }
 
     const tabs = [["equipes", "Équipes", ""], ["regles", "Règles", ""], ["live", "Live", t.statut === "en_cours" && t.lives.length ? '<span class="dot"></span>' : ""], ["resultats", "Résultats", ""]];
     let html = '<div class="cover"><div class="row sp"><button class="circle" data-go="home" aria-label="Retour">←</button></div><div><span class="chip">' + (t.statut === "en_cours" ? '<span class="pill live" style="padding:2px 8px">Live</span>' : "") + STATUTS[t.statut].label + "</span><h1>" + esc(t.nom) + "</h1></div></div>" +
-      '<div class="tk sheet"><div class="facts"><div><b>' + fmtDate(t.date, { day: "numeric", month: "short" }) + "</b><span>" + esc(t.heure) + "</span></div><div><b>Squad</b><span>" + t.teamSize + " joueurs " + subsLabel(t.subs) + "</span></div><div><b>" + plural(t.parties, "partie") + "</b><span>" + esc(t.map) + '</span></div></div><div class="cut"></div><div class="stub"><div class="kv"><small>Récompense</small><b>' + esc(t.prize) + '</b></div><div class="kv" style="text-align:right"><small>' + (t.statut === "inscriptions" ? "Places" : "Lobby") + "</small><b>" + (t.statut === "inscriptions" ? plural(t.slots - activeCount(t), "restante") : n + " équipes") + "</b></div></div></div>" +
-      cta + (t.description ? '<p class="desc">' + esc(t.description) + "</p>" : "");
+      '<div class="t-layout"><aside class="t-side"><div class="tk sheet"><div class="facts"><div><b>' + fmtDate(t.date, { day: "numeric", month: "short" }) + "</b><span>" + esc(t.heure) + "</span></div><div><b>Squad</b><span>" + t.teamSize + " joueurs " + subsLabel(t.subs) + "</span></div><div><b>" + plural(t.parties, "partie") + "</b><span>" + esc(t.map) + '</span></div></div><div class="cut"></div><div class="stub"><div class="kv"><small>Récompense</small><b>' + esc(t.prize) + '</b></div><div class="kv" style="text-align:right"><small>' + (t.statut === "inscriptions" ? "Places" : "Lobby") + "</small><b>" + (t.statut === "inscriptions" ? plural(t.slots - activeCount(t), "restante") : n + " équipes") + "</b></div></div></div>" +
+      cta + salonHtml(t) + (t.statut === "inscriptions" || t.statut === "closes" ? countdown(t) : "") + "</aside>";
+    html += '<div class="t-main">' + (t.description ? '<p class="desc">' + esc(t.description) + "</p>" : "");
     html += '<div class="tabs" role="tablist">' + tabs.map(([k, l, d]) => '<button role="tab" data-tab="' + k + '" aria-selected="' + (ui.tab === k) + '">' + l + d + "</button>").join("") + "</div>";
-    html += '<section class="panel">' + ({ equipes: tabEquipes, regles: tabRegles, live: tabLive, resultats: tabResultats }[ui.tab] || tabEquipes)(t) + "</section>";
+    html += '<section class="panel">' + ({ equipes: tabEquipes, regles: tabRegles, live: tabLive, resultats: tabResultats }[ui.tab] || tabEquipes)(t) + "</section></div></div>";
     return html;
   }
   function rosterHtml(x) {
@@ -570,6 +664,7 @@ input.uid { font-family: var(--font-data); font-size: .85rem; }
     const mine = myTeam(t), list = ui.showAll ? rows : rows.slice(0, 10);
     html += "<div>" + list.map((r, i) => { const x = teamById(r.teamId); return '<div class="lb' + (mine && mine.id === r.teamId ? " me" : "") + '"><span class="r">' + (r.place || i + 1) + '</span><span class="n">' + esc(x ? x.nom : "?") + (r.top1 ? '<span class="t1">' + r.top1 + "× Top 1</span>" : "") + '</span><span class="k">' + r.kills + ' K</span><span class="p">' + r.total + "</span></div>"; }).join("") + "</div>";
     if (rows.length > 10) html += '<button class="more" data-act="showAll">' + (ui.showAll ? "Réduire ↑" : "Voir les " + rows.length + " équipes ↓") + "</button>";
+    html += '<button class="cta ghost" data-act="copyRes" data-id="' + t.id + '">Copier le classement pour WhatsApp / Discord</button>';
     return html;
   }
 
@@ -659,7 +754,7 @@ input.uid { font-family: var(--font-data); font-size: .85rem; }
       const st = x.statut, hot = t.statut === "en_cours" && st === "validee";
       const step2 = st === "validee" ? '<div class="d"><span>Squad validé<small>Ta place dans le lobby est confirmée</small></span></div>' : st === "refusee" ? '<div class="x"><span>Inscription refusée<small>Contacte l\'organisation pour en savoir plus</small></span></div>' : '<div class="n"><span>Validation par l\'organisateur<small>En cours de vérification</small></span></div>';
       const step3 = '<div class="' + (hot ? "n" : "") + '"><span>Code du salon<small>Envoyé 15 min avant la partie 1 · ' + esc(x.contact) + "</small></span></div>";
-      html += '<div class="tk' + (hot ? " live" : "") + '"><div class="top"><div class="row sp">' + tpill(st) + (t.statut === "en_cours" ? '<span class="pill live">En direct</span>' : "") + '</div><div class="big" style="font-size:1.35rem">' + esc(t.nom) + '</div><div class="small' + (hot ? "" : " muted") + '" style="margin-top:4px">' + fmtDate(t.date) + " · " + esc(t.heure) + " · " + esc(t.map) + '</div></div><div class="cut"></div><div class="stub" style="display:block"><div class="timeline"><div class="d"><span>Inscription envoyée<small>' + ago(x.inscritLe) + "</small></span></div>" + step2 + step3 + "</div></div></div>";
+      html += '<div class="tk' + (hot ? " live" : "") + '"><div class="top"><div class="row sp">' + tpill(st) + (t.statut === "en_cours" ? '<span class="pill live">En direct</span>' : "") + '</div><div class="big" style="font-size:1.35rem">' + esc(t.nom) + '</div><div class="small' + (hot ? "" : " muted") + '" style="margin-top:4px">' + fmtDate(t.date) + " · " + esc(t.heure) + " · " + esc(t.map) + '</div></div><div class="cut"></div><div class="stub" style="display:block"><div class="timeline"><div class="d"><span>Inscription envoyée<small>' + ago(x.inscritLe) + "</small></span></div>" + step2 + step3 + "</div></div></div>" + salonHtml(t);
       html += '<details class="team"><summary><span class="tag">' + esc(x.tag) + '</span><span class="nm">Squad · ' + x.joueurs.length + " joueurs " + subsLabel((x.remplacants || []).length) + '</span><button class="btn" data-open="' + t.id + '">Tournoi</button></summary>' + rosterHtml(x) + "</details>";
     });
     if (hist.length) {
@@ -687,13 +782,13 @@ input.uid { font-family: var(--font-data); font-size: .85rem; }
     const list = all.filter(x => x.statut === ui.mfilter).sort((a, b) => b.inscritLe - a.inscritLe);
     if (!list.length) return html + '<div class="empty"><h3>Rien ici</h3><p>' + (ui.mfilter === "en_attente" ? "Aucune demande en attente. Les chefs de clan inscrivent leur squad depuis la page du tournoi." : "Aucune équipe dans cette catégorie.") + "</p></div>";
     const full = c("validee") >= t.slots;
-    html += list.map(x => {
+    html += '<div class="req-grid">' + list.map(x => {
       const hasDup = everyone(x).some(p => dup.has(p.uid));
       const chip = (p, sub) => '<span class="' + (dup.has(p.uid) ? "dup" : sub ? "sub" : "") + '" title="UID ' + esc(p.uid) + '">' + (sub ? "R · " : "") + esc(p.pseudo) + (dup.has(p.uid) ? " · UID en double" : "") + "</span>";
       return '<div class="req"><div class="row sp"><h3>' + esc(x.nom) + ' <span class="tag">' + esc(x.tag) + '</span></h3><span class="small muted">' + ago(x.inscritLe) + '</span></div><div class="pl">' + x.joueurs.map(p => chip(p, false)).join("") + (x.remplacants || []).map(p => chip(p, true)).join("") + '</div><div class="small muted">' + esc(x.contact) + "</div>" +
         (hasDup ? '<p class="note">Un UID de ce squad est aussi utilisé par une autre équipe. Vérifie avant de valider.</p>' : "") +
         '<div class="acts">' + (x.statut !== "validee" ? '<button class="btn dark" data-act="team" data-id="' + x.id + '" data-s="validee"' + (full ? " disabled" : "") + ">" + (full ? "Lobby complet" : "Valider") + "</button>" : "") + (x.statut !== "refusee" ? '<button class="btn red" data-act="team" data-id="' + x.id + '" data-s="refusee">Refuser</button>' : "") + (x.statut !== "en_attente" ? '<button class="btn" data-act="team" data-id="' + x.id + '" data-s="en_attente">Remettre en attente</button>' : "") + "</div></div>";
-    }).join("");
+    }).join("") + "</div>";
     return html;
   }
   function mParties(t) {
@@ -734,6 +829,8 @@ input.uid { font-family: var(--font-data); font-size: .85rem; }
     let html = "<div>" + sw("pubList", t.listePubliee, "Liste des participants", validCount(t) + " équipes · " + validCount(t) * t.teamSize + " joueurs") +
       sw("pubRes", t.resultats.publie, "Page de résultats", t.resultats.parties.length + " / " + t.parties + " parties saisies" + (t.resultats.mvp && t.resultats.mvp.joueur ? " · MVP choisi" : ""), !st.length) +
       '<div class="setting"><div><b>Statut du tournoi</b><small>Affiché sur le billet</small></div><select id="pub-statut" aria-label="Statut du tournoi" style="width:auto;padding:8px 10px;border-radius:12px;font-size:.82rem">' + Object.entries(STATUTS).map(([k, s]) => '<option value="' + k + '"' + (t.statut === k ? " selected" : "") + ">" + s.label + "</option>").join("") + "</select></div></div>";
+    const sl = t.salon || {};
+    html += '<form data-form="salon" class="tk" style="padding:16px"><div class="sec"><h2>Code du salon</h2><span>Visible uniquement par les squads validés</span></div><div class="grid2"><div class="fld"><label for="sl-id">ID du salon</label><input type="text" id="sl-id" name="id" class="uid" value="' + esc(sl.id) + '" placeholder="Ex. 7741 2093"></div><div class="fld"><label for="sl-mdp">Mot de passe</label><input type="text" id="sl-mdp" name="mdp" class="uid" value="' + esc(sl.mdp) + '" placeholder="Optionnel"></div></div><button class="btn dark" type="submit">' + (sl.id ? "Mettre à jour le code" : "Partager le code aux squads") + "</button></form>";
     html += '<div class="sec"><h2>Lives</h2><span>' + plural(t.lives.length, "lien") + "</span></div>";
     html += t.lives.map((l, i) => '<div class="tk"><div class="stub"><div style="min-width:0"><b style="font:600 .9rem Geist,Inter,sans-serif">' + esc(l.titre) + '</b><div class="small muted" style="overflow-wrap:anywhere">' + esc(platform(l.url)) + (embedUrl(l.url) ? " · lecteur intégré" : " · lien externe") + '</div></div><button class="btn red" data-act="delLive" data-i="' + i + '">Retirer</button></div></div>').join("");
     html += '<form data-form="live" class="tk" style="padding:16px"><div class="fld"><label for="lv-t">Titre</label><input type="text" id="lv-t" name="titre" required placeholder="Ex. Live partie 2 · caster Nova"></div><div class="fld"><label for="lv-u">Lien</label><input type="url" id="lv-u" name="url" required placeholder="https://youtube.com/watch?v=…"><span class="hint">YouTube et Twitch se lisent dans la page. Facebook et TikTok s\'ouvrent dans un nouvel onglet.</span></div><button class="btn dark" type="submit">+ Ajouter le live</button></form>';
@@ -771,6 +868,12 @@ input.uid { font-family: var(--font-data); font-size: .85rem; }
     if (!ALLOWED[r].includes(ui.view)) ui.view = "home";
     const cur = { tournoi: "home", register: "home", signup: "login", create: "manage" }[ui.view] || ui.view;
     document.getElementById("dock").innerHTML = NAV[r].map(([v, l]) => '<button data-go="' + v + '"' + (cur === v ? ' aria-current="page"' : "") + ' aria-label="' + l + '">' + ICON[v] + "</button>").join("");
+    const u = me();
+    document.getElementById("topbar").innerHTML = '<div class="in"><button class="logo" data-go="home" style="border:0;background:none;padding:0"><i>G</i>Gewgui</button><nav aria-label="Navigation principale">' +
+      NAV[r].filter(([v]) => v !== "login" && v !== "profile").map(([v, l]) => '<button data-go="' + v + '"' + (cur === v ? ' aria-current="page"' : "") + ">" + ICON[v] + l + "</button>").join("") + '</nav><div class="acc">' +
+      (u ? '<button class="me" data-go="profile"><span><b>' + esc(u.pseudo) + "</b><small>" + ROLES[u.role] + '</small></span><span class="av">' + esc(initials(u.pseudo)) + "</span></button>"
+        : '<button class="btn" data-go="login">Connexion</button><button class="btn dark" data-go="signup">Créer un compte</button>') + "</div></div>";
+    app.className = "app v-" + ui.view;
     app.innerHTML = VIEWS[ui.view]();
     const reg = app.querySelector('form[data-form="register"]'); if (reg) checkRegister(reg);
     const gm = app.querySelector('form[data-form="game"]'); if (gm) checkGame(gm);
@@ -824,6 +927,8 @@ input.uid { font-family: var(--font-data); font-size: .85rem; }
         t.resultats.publie = !t.resultats.publie; if (t.resultats.publie) t.statut = "termine";
         save(); render(); toast(t.resultats.publie ? "Résultats publiés · tournoi terminé" : "Résultats masqués"); break;
       case "preview": ui.tid = t.id; ui.tab = "resultats"; ui.gameTab = "all"; go("tournoi"); break;
+      case "copySalon": { const tt = T(el.dataset.id); copyText("Salon " + tt.nom + " · ID " + tt.salon.id + (tt.salon.mdp ? " · Mot de passe " + tt.salon.mdp : ""), "Code du salon copié"); break; }
+      case "copyRes": copyText(resultsText(T(el.dataset.id)), "Classement copié · colle-le dans WhatsApp ou Discord"); break;
       case "delLive": t.lives.splice(Number(el.dataset.i), 1); save(); render(); toast("Live retiré"); break;
       case "reset":
         if (!ui.resetArmed) { ui.resetArmed = true; el.textContent = "Confirmer la réinitialisation"; break; }
@@ -867,6 +972,8 @@ input.uid { font-family: var(--font-data); font-size: .85rem; }
       save(); render(); toast("Partie " + done + " enregistrée · classement mis à jour");
     } else if (kind === "mvp") {
       T(ui.mtid).resultats.mvp = { joueur: g("joueur"), teamId: g("teamId"), kills: Number(g("kills")) || 0 }; save(); render(); toast("MVP enregistré");
+    } else if (kind === "salon") {
+      T(ui.mtid).salon = { id: g("id"), mdp: g("mdp") }; save(); render(); toast(g("id") ? "Code du salon partagé aux squads validés" : "Code du salon retiré");
     } else if (kind === "live") {
       T(ui.mtid).lives.push({ titre: g("titre"), url: g("url") }); save(); render(); toast("Live ajouté");
     } else if (kind === "regles") {
