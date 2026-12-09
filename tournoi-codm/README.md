@@ -28,14 +28,20 @@ Le rôle vient du compte, choisi à la création (Joueur ou Chef de clan). Les c
 | Chef de clan | Tournois · Mon clan · Profil | Inscrire son squad (4 titulaires + jusqu'à 4 remplaçants) et suivre la validation |
 | Organisateur | Tournois · Gestion · Profil | Créer un tournoi et son barème, valider les squads, publier la liste, saisir les parties, choisir le MVP, gérer les lives et publier les résultats |
 
-## Interface de l'application (glassmorphism sombre)
+## Interface (glassmorphism clair)
 
-- Thème sombre en glassmorphism : cartes en verre dépoli translucide (flou d'arrière-plan, bordure claire fine) posées sur un fond à halos jaune-orangé, un seul accent en dégradé jaune vers orangé. La mise en page suit la maquette `maquettes/d-sombre-relief.png`.
+- Glassmorphism clair : cartes en verre blanc dépoli (flou d'arrière-plan, bordure blanche, ombre douce) sur un fond clair à halos jaune-orangé, accent unique en dégradé jaune vers orangé. Même style sur l'application et la landing page.
 - Accueil : recherche, filtre LIVE, sélecteur de dates, carte vedette (tournoi en direct ou prochain tournoi), lignes de tournois avec favoris.
 - Page tournoi : onglets Carte (en direct), Équipes, Classement, Live, Règles.
 - Carte de la zone : squads en vie et éliminés, alimentée par le suivi en direct de l'organisateur (chaque élimination remplit la place du squad dans la saisie de la partie).
 - Nouveaux onglets : Classement de saison (cumul des tournois terminés) et Lives (directs et rediffusions).
 - Navigation : barre flottante à 5 onglets sur mobile, barre en haut sur PC.
+
+## Animations de la landing
+
+- Three.js (`vendor/three.min.js`, r149, MIT) : scène 3D dans le haut de page, avec un anneau de zone doré qui se resserre, des éclats de verre ambrés qui flottent et de la poussière dorée. La scène suit la souris, ne tourne que quand le haut de page est visible et reste figée si l'utilisateur a demandé moins d'animations.
+- Motion (`vendor/motion.min.js`, 11.11.17, MIT, version JavaScript de Framer Motion) : titre qui apparaît mot par mot, personnages et cartes flottantes en entrée décalée, compteurs, barre de progression du défilement, parallaxe, sections qui apparaissent au défilement, cartes inclinables et boutons aimantés au survol (ressorts).
+- Section « Aperçu » : la vraie application chargée dans un téléphone, utilisable directement depuis la landing.
 
 ## Versions PC et mobile
 

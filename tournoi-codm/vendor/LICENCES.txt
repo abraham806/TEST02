@@ -1,0 +1,2 @@
+three.min.js : three.js r149 (MIT) – https://threejs.org
+motion.min.js : Motion 11.11.17 (MIT) – https://motion.dev (version JavaScript de Framer Motion)
