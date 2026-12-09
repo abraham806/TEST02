@@ -1,0 +1,303 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<style>
+@font-face { font-family: "Hitmarker"; src: url(../../tournoi-codm/maquettes/hitmarker-absent.woff2) format("woff2"); font-weight: 100 900; }
+:root{
+  --bg:#0f0f11; --ph:#121214; --raise-a:#2c2c31; --raise-b:#1c1c20; --pit:#141416;
+  --t1:#f4f4f5; --t2:#a7a7ad; --t3:#6d6d74; --line:rgba(255,255,255,.06);
+  --y:#ffb81c; --o:#ff8a00; --yg:linear-gradient(135deg,#ffd04a 0%,#ffb81c 45%,#ff8a00 100%);
+}
+*{box-sizing:border-box}
+body{margin:0;width:1400px;min-height:1080px;font:14px/1.4 Geist,system-ui,sans-serif;color:var(--t1);-webkit-font-smoothing:antialiased;
+  background:radial-gradient(900px 600px at 82% 6%,rgba(255,170,20,.38),transparent 60%),radial-gradient(700px 600px at 10% 100%,rgba(255,120,0,.14),transparent 60%),linear-gradient(160deg,#17130c 0%,#0d0d0f 55%,#0b0b0c 100%);
+  padding:44px 56px 60px}
+.board-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:36px}
+.board-head .k{font:500 13px Geist;color:#c9a35a;letter-spacing:.06em;text-transform:uppercase}
+.board-head h1{font:900 46px/1 Hitmarker,Geist;margin:8px 0 0;letter-spacing:.005em}
+.board-head p{color:#a7a7ad;max-width:640px;margin:12px 0 0;font-size:15px}
+.palette{display:flex;gap:10px;align-items:center}
+.palette span{display:flex;align-items:center;gap:8px;font:500 12px Geist;color:#a7a7ad}
+.palette i{width:26px;height:26px;border-radius:9px;display:block;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 14px rgba(0,0,0,.5)}
+.phones{display:flex;justify-content:center;align-items:flex-start;gap:28px;perspective:2200px}
+.col{display:grid;justify-items:center;gap:16px}
+.cap{font:500 13px Geist;color:#8d8d93}
+.phone{width:372px;height:806px;border-radius:52px;background:var(--ph);position:relative;overflow:hidden;
+  box-shadow:0 0 0 7px #060607,0 0 0 8px #2a2a2e,0 50px 90px -20px rgba(0,0,0,.85);display:flex;flex-direction:column}
+.col.l .phone{transform:rotateY(14deg) translateY(48px)} .col.r .phone{transform:rotateY(-14deg) translateY(48px)}
+.col.l .cap,.col.r .cap{margin-top:48px}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:112px;height:32px;border-radius:20px;background:#000;z-index:9}
+.sb{height:50px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:8px 32px 0;font:600 15px Geist;position:relative;z-index:3}
+.sb i{font-style:normal;font-size:11px;letter-spacing:1px}
+.glowtop{position:absolute;left:50%;top:40px;transform:translateX(-50%);width:260px;height:130px;background:radial-gradient(closest-side,rgba(255,150,0,.55),transparent);filter:blur(8px);z-index:1;pointer-events:none}
+.scr{flex:1;padding:4px 16px 0;display:flex;flex-direction:column;gap:14px;position:relative;z-index:2;overflow:hidden}
+/* primitives */
+.raise{background:linear-gradient(180deg,var(--raise-a),var(--raise-b));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(0,0,0,.6),0 14px 26px -12px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.025)}
+.pit{background:var(--pit);box-shadow:inset 0 3px 10px rgba(0,0,0,.8),inset 0 -1px 0 rgba(255,255,255,.05),0 1px 0 rgba(255,255,255,.035)}
+.btn-r{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.btn-r svg{width:19px;height:19px}
+.hd{display:flex;align-items:center;gap:10px}
+.hd .title{flex:1;text-align:center;font:600 19px Geist;letter-spacing:-.02em}
+.mark{width:44px;height:44px;display:grid;place-items:center;border-right:1px solid var(--line);padding-right:6px}
+.mark svg{width:30px;height:30px}
+/* sélecteur de dates */
+.dates{display:flex;align-items:center;gap:8px}
+.live{flex:none;font:700 10px Geist;letter-spacing:.06em;color:#1a1200;background:var(--yg);border-radius:8px;padding:6px 8px;box-shadow:0 0 18px rgba(255,170,20,.55),inset 0 1px 0 rgba(255,255,255,.4)}
+.seg{flex:1;display:flex;align-items:stretch;border-radius:16px;padding:4px;gap:2px}
+.seg .ar{width:22px;display:grid;place-items:center;color:var(--t3);font-size:13px}
+.seg .d{flex:1;text-align:center;border-radius:12px;padding:6px 0 5px;font-size:11.5px;color:var(--t3);line-height:1.25}
+.seg .d b{display:block;font-weight:500;color:var(--t2)}
+.seg .d.on{color:var(--t1);position:relative}
+.seg .d.on b{color:var(--t1);font-weight:600}
+.seg .d.on::after{content:"";position:absolute;left:28%;right:28%;bottom:-1px;height:3px;border-radius:3px;background:var(--yg);box-shadow:0 0 12px rgba(255,160,0,.9)}
+.cal{flex:none;display:flex;align-items:center;gap:3px;color:var(--t2)}
+.cal svg{width:22px;height:22px}
+/* carte héros */
+.hero{border-radius:26px;position:relative;overflow:hidden;background:linear-gradient(180deg,#3b3b40 0%,#2a2a2e 55%,#222226 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 18px 34px -14px rgba(0,0,0,.9);padding:14px 14px 0}
+.hero::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='200' viewBox='0 0 340 200'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.05' stroke-width='1.2'%3E%3Cpath d='M-20 60c60-30 120 20 180-10s110-40 200 0'/%3E%3Cpath d='M-20 90c60-30 120 20 180-10s110-40 200 0'/%3E%3Cpath d='M-20 120c60-30 120 20 180-10s110-40 200 0'/%3E%3Cpath d='M-20 150c60-30 120 20 180-10s110-40 200 0'/%3E%3Ccircle cx='250' cy='70' r='34'/%3E%3Ccircle cx='250' cy='70' r='58'/%3E%3C/g%3E%3C/svg%3E") center/cover}
+.hero::after{content:"";position:absolute;left:50%;bottom:-40px;transform:translateX(-50%);width:220px;height:110px;background:radial-gradient(closest-side,rgba(255,150,0,.5),transparent);pointer-events:none}
+.hero .top{display:flex;justify-content:space-between;align-items:flex-start;font-size:11.5px;color:var(--t3);position:relative}
+.hero .top .c{text-align:center}
+.hero .top .c b{display:block;font:600 15px Geist;color:var(--t1);letter-spacing:-.01em}
+.hero .mid{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:14px;position:relative}
+.side{display:grid;justify-items:center;gap:6px;text-align:center}
+.side b{font:600 13.5px Geist;letter-spacing:-.01em}
+.side small{font-size:11px;color:var(--t3);display:flex;gap:4px;align-items:center}
+.score{text-align:center}
+.score b{display:block;font:300 46px/1 Geist;letter-spacing:-.03em}
+.score b em{font-style:normal;font-size:16px;color:var(--t2);font-weight:400;margin-left:2px}
+.score span{font-size:11px;color:var(--t3)}
+.notch{position:relative;margin:12px auto 0;width:118px;height:34px;display:grid;place-items:center}
+.notch svg{position:absolute;inset:0;width:100%;height:100%}
+.notch span{position:relative;font:600 12px Geist;color:var(--y);text-shadow:0 0 10px rgba(255,160,0,.8);display:flex;gap:6px;align-items:center}
+.notch span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--y);box-shadow:0 0 8px var(--y)}
+.dots{display:flex;justify-content:center;gap:5px;margin-top:-4px}
+.dots i{width:8px;height:3px;border-radius:2px;background:#3a3a40}.dots i.on{width:18px;background:var(--yg);box-shadow:0 0 8px rgba(255,160,0,.8)}
+/* emblèmes */
+.emb{width:56px;height:62px;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
+.emb.s{width:28px;height:31px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+/* sections & listes */
+.sec{display:flex;justify-content:space-between;align-items:center;margin-top:2px}
+.sec h2{margin:0;font:600 17px Geist;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.sec h2 small{font:400 12px Geist;color:var(--t3)}
+.sec .more{color:var(--t2);font-size:14px}
+.rowc{border-radius:20px;display:grid;grid-template-columns:66px 1fr 54px;align-items:stretch;position:relative;overflow:hidden;min-height:86px}
+.tagc{position:relative;display:grid;place-items:center;font:600 11.5px Geist;color:var(--t2)}
+.tagc svg{position:absolute;inset:10px 0 10px 6px;width:56px;height:calc(100% - 20px)}
+.tagc span{position:relative;padding-right:6px}
+.tagc.on span{color:var(--y);text-shadow:0 0 10px rgba(255,160,0,.9)}
+.rowc.hot::before{content:"";position:absolute;left:-30px;top:50%;transform:translateY(-50%);width:110px;height:110px;background:radial-gradient(closest-side,rgba(255,140,0,.45),transparent)}
+.lines{display:grid;align-content:center;padding:10px 0}
+.lines .ln{display:flex;align-items:center;gap:10px;padding:6px 4px}
+.lines .ln+.ln{border-top:1px solid var(--line)}
+.lines .ln b{flex:1;font:500 14px Geist;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lines .ln small{color:var(--t3);font-size:12px;flex:1}
+.lines .ln .v{font:500 13px "Geist Mono";color:var(--t2)}
+.fav{display:grid;place-items:center}
+.fav span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center}
+.fav svg{width:17px;height:17px}
+/* barre du bas */
+.tabbar{position:absolute;left:16px;right:16px;bottom:30px;height:74px;border-radius:30px;z-index:5;display:flex;justify-content:space-around;align-items:center;padding:0 6px;
+  background:linear-gradient(180deg,rgba(40,40,45,.92),rgba(22,22,25,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 40px -10px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.03);backdrop-filter:blur(10px)}
+.tabbar a{display:grid;justify-items:center;gap:4px;font:500 10.5px Geist;color:var(--t3);position:relative;padding:6px 4px;min-width:54px}
+.tabbar svg{width:23px;height:23px}
+.tabbar a.on{color:var(--t1)}
+.tabbar a.on svg{color:var(--y);filter:drop-shadow(0 0 6px rgba(255,160,0,.8))}
+.tabbar a.on::after{content:"";position:absolute;bottom:-9px;width:22px;height:3px;border-radius:3px;background:var(--yg);box-shadow:0 0 10px rgba(255,150,0,1)}
+.homebar{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);width:130px;height:5px;border-radius:3px;background:#e9e9ea;z-index:6}
+.fade{position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(to bottom,transparent,var(--ph) 55%);z-index:4;pointer-events:none}
+/* écran 2 */
+.mhd{display:flex;align-items:center;gap:10px}
+.mhd .t{flex:1;display:flex;align-items:center;gap:8px}
+.mhd .t b{font:600 17px Geist;letter-spacing:-.02em}
+.mhd .t small{display:block;font-size:11px;color:var(--t3)}
+.tabs{display:flex;align-items:center;border-radius:16px;padding:4px;gap:2px}
+.tabs .ar{width:22px;text-align:center;color:var(--t3)}
+.tabs span{flex:1;text-align:center;font:500 12.5px Geist;color:var(--t3);padding:9px 0;border-radius:12px;position:relative}
+.tabs span.on{color:var(--t1);background:linear-gradient(180deg,#2c2c31,#222226);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 12px -6px rgba(0,0,0,.8)}
+.tabs span.on::after{content:"";position:absolute;left:34%;right:34%;bottom:2px;height:2px;border-radius:2px;background:var(--yg);box-shadow:0 0 8px rgba(255,160,0,.9)}
+.h3{font:600 18px Geist;letter-spacing:-.02em;margin:2px 2px 0}
+.mapc{border-radius:24px;padding:12px;display:grid;gap:10px}
+.mapc .bar{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t2)}
+.mapc .bar b{color:var(--t1);font-weight:600}
+.mapc .bar .alive{margin-left:auto;font:500 12px "Geist Mono";color:var(--y)}
+.map{border-radius:16px;overflow:hidden;display:block;width:100%;height:auto}
+.lb{display:grid;gap:8px}
+.lbr{border-radius:16px;display:grid;grid-template-columns:24px 30px 1fr auto 40px;align-items:center;gap:8px;padding:9px 12px;font-size:13px}
+.lbr .r{font:600 12px "Geist Mono";color:var(--t3)}
+.lbr .n{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbr .al{display:flex;gap:3px}.lbr .al i{width:5px;height:12px;border-radius:2px;background:#34343a}.lbr .al i.on{background:var(--yg);box-shadow:0 0 6px rgba(255,160,0,.7)}
+.lbr .p{font:600 15px Geist;text-align:right}
+.lbr.first .p{color:var(--y);text-shadow:0 0 10px rgba(255,160,0,.6)}
+/* écran 3 */
+.pos{border-radius:24px;padding:14px 16px 12px;position:relative;overflow:hidden}
+.pos::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='180'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.045'%3E%3Crect x='10' y='10' width='320' height='160' rx='14'/%3E%3Cpath d='M170 10v160'/%3E%3Ccircle cx='170' cy='90' r='34'/%3E%3C/g%3E%3C/svg%3E") center/cover}
+.pos h4{margin:0;text-align:center;font:500 13px Geist;color:var(--t2);position:relative}
+.pos h4 b{color:var(--t1)}
+.posg{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:10px;position:relative}
+.vbar{width:10px;height:86px;border-radius:6px;position:relative;overflow:hidden}
+.vbar i{position:absolute;left:0;right:0;bottom:0;border-radius:6px;background:var(--yg);box-shadow:0 0 10px rgba(255,160,0,.7)}
+.vbar.dim i{background:#4a4a50;box-shadow:none}
+.stat{display:grid;gap:2px}
+.stat b{font:600 22px Geist;letter-spacing:-.03em}
+.stat span{font-size:11px;color:var(--t3)}
+.track{position:relative;height:96px;display:grid;place-items:center}
+.track::before{content:"";position:absolute;top:6px;bottom:6px;width:2px;background:linear-gradient(#5a5a60,#2a2a2e)}
+.mk{position:absolute;left:50%;transform:translateX(-50%);font:700 11px Geist;width:24px;height:24px;border-radius:7px;display:grid;place-items:center}
+.mk.best{top:2px;background:#f4f4f5;color:#111}
+.mk.now{bottom:8px;background:var(--yg);color:#1a1200;box-shadow:0 0 14px rgba(255,160,0,.8)}
+.form{display:flex;gap:5px;margin-top:10px;align-items:center;position:relative}
+.form i{font:600 10px "Geist Mono";font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#2c2c31;color:var(--t2);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.form i.w{background:var(--yg);color:#1a1200;box-shadow:0 0 10px rgba(255,160,0,.6)}
+.form span{font-size:11px;color:var(--t3);margin-right:4px}
+.ticket{border-radius:24px;padding:12px 14px 0;position:relative;overflow:hidden;background:linear-gradient(180deg,#38383d,#252529);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 16px 30px -14px rgba(0,0,0,.9)}
+.ticket::after{content:"";position:absolute;left:50%;bottom:-46px;transform:translateX(-50%);width:200px;height:100px;background:radial-gradient(closest-side,rgba(255,150,0,.45),transparent)}
+.prow{border-radius:16px;display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:9px 12px}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 12px Geist;background:linear-gradient(180deg,#3a3a40,#26262a);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.av.c{background:var(--yg);color:#1a1200}
+.prow b{display:block;font:500 13.5px Geist}
+.prow small{font-size:11px;color:var(--t3)}
+.chips{display:flex;gap:4px}
+.chips i{font:600 9.5px "Geist Mono";font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#2a2a2f;color:var(--t2)}
+.chips i.w{background:var(--yg);color:#1a1200}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="yg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd04a"/><stop offset=".5" stop-color="#ffb81c"/><stop offset="1" stop-color="#ff8a00"/></linearGradient>
+  <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b6b72"/><stop offset="1" stop-color="#2e2e33"/></linearGradient>
+  <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c3c42"/><stop offset="1" stop-color="#18181b"/></linearGradient>
+  <linearGradient id="notchg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141416"/><stop offset="1" stop-color="#1d1d20"/></linearGradient>
+  <linearGradient id="tagg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a1a1d"/><stop offset="1" stop-color="#232327"/></linearGradient>
+  <linearGradient id="taghot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a2400"/><stop offset="1" stop-color="#231a0c"/></linearGradient>
+  <symbol id="shield" viewBox="0 0 56 62"><path d="M28 2 52 10v20c0 15-10 25-24 30C14 55 4 45 4 30V10z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></symbol>
+</defs></svg>
+
+<div class="board-head">
+  <div><div class="k">Gewgui · proposition d'interface</div><h1>Mode sombre en relief</h1>
+  <p>Cartes bombées, zones creusées et halos lumineux, avec une seule couleur d'accent : un dégradé jaune vers orangé. Adapté au Battle Royale : lobby de 25 squads, zone, placements et kills.</p></div>
+  <div class="palette"><span><i style="background:#121214"></i>Fond</span><span><i style="background:linear-gradient(180deg,#2c2c31,#1c1c20)"></i>Relief</span><span><i style="background:#141416;box-shadow:inset 0 3px 8px rgba(0,0,0,.8)"></i>Creux</span><span><i style="background:linear-gradient(135deg,#ffd04a,#ffb81c 45%,#ff8a00)"></i>Accent</span></div>
+</div>
+
+<div class="phones">
+
+<!-- ÉCRAN 2 : classement en direct -->
+<div class="col l"><div class="phone"><div class="island"></div><div class="glowtop" style="opacity:.6"></div>
+<div class="sb"><span>20:41</span><i>●●● ▮</i></div>
+<div class="scr">
+  <div class="mhd"><span class="btn-r pit" style="width:38px;height:38px">«</span>
+    <div class="t"><svg class="emb s" viewBox="0 0 56 62"><use href="#shield" fill="url(#yg)"/><text x="28" y="38" text-anchor="middle" font-family="Geist" font-weight="700" font-size="15" fill="#1a1200">13</text></svg><div><b>Scrim BR #13</b><small>Partie 2/3 · Isolated</small></div></div>
+    <span class="btn-r raise" style="width:40px;height:40px"><svg viewBox="0 0 24 24" fill="none" stroke="#a7a7ad" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span>
+    <span class="btn-r raise" style="width:40px;height:40px"><svg viewBox="0 0 24 24" fill="url(#yg)"><use href="#i-star"/></svg></span></div>
+  <div class="tabs pit"><span class="ar">«</span><span class="on">Carte</span><span>Classement</span><span>Lives</span><span class="ar">»</span></div>
+  <div class="h3">Zone &amp; squads en vie</div>
+  <div class="mapc raise">
+    <div class="bar"><svg class="emb s" viewBox="0 0 56 62" style="width:20px;height:22px"><use href="#shield" fill="url(#steel)"/></svg><b>Partie 2</b> · Zone 4 sur 7<span class="alive">9 / 25 en vie</span></div>
+    <svg class="map" viewBox="0 0 316 330">
+      <rect width="316" height="330" fill="#18181b"/>
+      <g stroke="#fff" stroke-opacity=".045"><path d="M0 55h316M0 110h316M0 165h316M0 220h316M0 275h316M53 0v330M106 0v330M159 0v330M212 0v330M265 0v330"/></g>
+      <g fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="1.4"><path d="M-10 80c50-24 90 26 150 6s100-46 190-6"/><path d="M-10 250c60-30 110 18 170-4s90-40 170 4"/><path d="M40 330c10-60 60-80 120-70s100-20 120-80"/></g>
+      <path d="M210 40c30 8 46 40 30 64s-46 18-58-6 0-62 28-58z" fill="#222226"/><path d="M40 190c20-10 50 0 54 22s-18 40-40 34-30-46-14-56z" fill="#222226"/>
+      <circle cx="166" cy="168" r="118" fill="none" stroke="#f4f4f5" stroke-opacity=".55" stroke-width="2"/>
+      <circle cx="182" cy="158" r="66" fill="rgba(255,170,20,.06)" stroke="url(#yg)" stroke-width="2.5" stroke-dasharray="7 6"/>
+      <g font-family="Geist" font-weight="700" font-size="9">
+        <g transform="translate(172 132)"><rect x="-17" y="-11" width="34" height="18" rx="6" fill="url(#yg)"/><text y="2" text-anchor="middle" fill="#1a1200">GHU</text><g fill="#ffb81c"><rect x="-11" y="10" width="4" height="4" rx="1"/><rect x="-5" y="10" width="4" height="4" rx="1"/><rect x="1" y="10" width="4" height="4" rx="1"/><rect x="7" y="10" width="4" height="4" rx="1"/></g></g>
+        <g transform="translate(214 182)"><rect x="-17" y="-11" width="34" height="18" rx="6" fill="#f4f4f5"/><text y="2" text-anchor="middle" fill="#111">PWV</text><g fill="#f4f4f5"><rect x="-11" y="10" width="4" height="4" rx="1"/><rect x="-5" y="10" width="4" height="4" rx="1"/><rect x="1" y="10" width="4" height="4" rx="1"/><rect x="7" y="10" width="4" height="4" rx="1" fill="#555"/></g></g>
+        <g transform="translate(140 196)"><rect x="-17" y="-11" width="34" height="18" rx="6" fill="#3a3a40"/><text y="2" text-anchor="middle" fill="#e4e4e7">SHL</text><g fill="#a7a7ad"><rect x="-11" y="10" width="4" height="4" rx="1"/><rect x="-5" y="10" width="4" height="4" rx="1"/><rect x="1" y="10" width="4" height="4" rx="1" fill="#555"/><rect x="7" y="10" width="4" height="4" rx="1" fill="#555"/></g></g>
+        <g transform="translate(96 120)"><rect x="-17" y="-11" width="34" height="18" rx="6" fill="#3a3a40"/><text y="2" text-anchor="middle" fill="#e4e4e7">BMB</text></g>
+        <g transform="translate(236 96)"><rect x="-17" y="-11" width="34" height="18" rx="6" fill="#3a3a40"/><text y="2" text-anchor="middle" fill="#e4e4e7">CBK</text></g>
+        <g transform="translate(120 252)"><rect x="-17" y="-11" width="34" height="18" rx="6" fill="#3a3a40"/><text y="2" text-anchor="middle" fill="#e4e4e7">RFC</text></g>
+        <g transform="translate(242 246)"><rect x="-17" y="-11" width="34" height="18" rx="6" fill="#3a3a40"/><text y="2" text-anchor="middle" fill="#e4e4e7">FRB</text></g>
+        <g transform="translate(70 70)" opacity=".45"><rect x="-17" y="-11" width="34" height="18" rx="6" fill="none" stroke="#6d6d74"/><text y="2" text-anchor="middle" fill="#6d6d74">IVP</text></g>
+        <g transform="translate(270 300)" opacity=".45"><rect x="-17" y="-11" width="34" height="18" rx="6" fill="none" stroke="#6d6d74"/><text y="2" text-anchor="middle" fill="#6d6d74">STS</text></g>
+      </g>
+    </svg>
+  </div>
+  <div class="lb">
+    <div class="lbr raise first"><span class="r">1</span><svg class="emb s" viewBox="0 0 56 62"><use href="#shield" fill="url(#yg)"/></svg><span class="n">Ghost Unit</span><span class="al"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="p">26</span></div>
+  </div>
+</div>
+<div class="fade"></div>
+<nav class="tabbar"><a class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4zM8 21h8M12 17v4M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Tournois</a><a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>Mon clan</a><a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg>Classement</a><a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>Lives</a><a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profil</a></nav>
+<div class="homebar"></div></div><div class="cap">Carte de la zone · en direct</div></div>
+
+<!-- ÉCRAN 1 : accueil tournois -->
+<div class="col"><div class="phone"><div class="island"></div><div class="glowtop"></div>
+<div class="sb"><span>20:41</span><i>●●● ▮</i></div>
+<div class="scr">
+  <div class="hd"><span class="mark"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="url(#yg)"/><path d="M44.6 21.4A16 16 0 1 0 48 33H34" fill="none" stroke="#0b0b0c" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="title">Tournois</span>
+    <span class="btn-r raise"><svg viewBox="0 0 24 24" fill="none" stroke="#e4e4e7" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span>
+    <span class="btn-r raise"><svg viewBox="0 0 24 24" fill="none" stroke="#e4e4e7" stroke-width="2" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg></span></div>
+  <div class="dates"><span class="live">LIVE</span>
+    <div class="seg pit"><span class="ar">«</span><span class="d"><b>Dim</b>7 déc</span><span class="d on"><b>Aujourd'hui</b>9 déc</span><span class="d"><b>Mer</b>10 déc</span></div>
+    <span class="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><text x="12" y="18.5" text-anchor="middle" font-family="Geist" font-weight="700" font-size="7" fill="currentColor" stroke="none">9</text></svg>▾</span></div>
+  <div class="hero">
+    <div class="top"><span>Masquer</span><span class="c"><b>Scrim BR Hebdo #13</b>Isolated · Partie 2/3</span><span>Lobby</span></div>
+    <div class="mid">
+      <div class="side"><svg class="emb" viewBox="0 0 56 62"><use href="#shield" fill="url(#steel)"/><path d="M28 9 46 15v15c0 11-7 19-18 23C17 49 10 41 10 30V15z" fill="none" stroke="#fff" stroke-opacity=".25"/><text x="28" y="37" text-anchor="middle" font-family="Geist" font-weight="700" font-size="13" fill="#fff">GHU</text></svg><b>Ghost Unit</b><small>1er · 11 kills</small></div>
+      <div class="score"><b>26<em>pts</em></b><span>écart +5</span></div>
+      <div class="side"><svg class="emb" viewBox="0 0 56 62"><use href="#shield" fill="url(#yg)"/><path d="M28 9 46 15v15c0 11-7 19-18 23C17 49 10 41 10 30V15z" fill="none" stroke="#1a1200" stroke-opacity=".25"/><text x="28" y="37" text-anchor="middle" font-family="Geist" font-weight="700" font-size="13" fill="#1a1200">PWV</text></svg><b>Phantom Wolves</b><small>Ton squad · 3e</small></div>
+    </div>
+    <div class="notch"><svg viewBox="0 0 118 34" preserveAspectRatio="none"><path d="M0 34c10 0 12-4 14-12L18 8C20 2 24 0 30 0h58c6 0 10 2 12 8l4 14c2 8 4 12 14 12z" fill="url(#notchg)"/></svg><span>Zone 4 · 9 en vie</span></div>
+  </div>
+  <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+  <div class="sec"><h2><svg width="18" height="18" viewBox="0 0 24 24" fill="url(#yg)"><path d="M7 4h10v5a5 5 0 0 1-10 0V4zM10 17h4v4h-4z"/></svg>Cette semaine <small>3 tournois</small></h2><span class="more">»</span></div>
+  <div class="rowc raise hot">
+    <div class="tagc on"><svg viewBox="0 0 56 60" preserveAspectRatio="none"><path d="M0 8C0 3 3 0 8 0h30l18 30-18 30H8c-5 0-8-3-8-8z" fill="url(#taghot)"/></svg><span>LIVE</span></div>
+    <div class="lines"><div class="ln"><svg class="emb s" viewBox="0 0 56 62"><use href="#shield" fill="url(#yg)"/></svg><b>Scrim BR Hebdo #13</b><span class="v">25/25</span></div><div class="ln"><small>Partie 2/3 · Isolated</small><span class="v" style="color:var(--y)">● 20:00</span></div></div>
+    <div class="fav"><span class="raise"><svg viewBox="0 0 24 24" fill="url(#yg)"><use href="#i-star"/></svg></span></div>
+  </div>
+  <div class="rowc raise">
+    <div class="tagc"><svg viewBox="0 0 56 60" preserveAspectRatio="none"><path d="M0 8C0 3 3 0 8 0h30l18 30-18 30H8c-5 0-8-3-8-8z" fill="url(#tagg)"/></svg><span>Sam.</span></div>
+    <div class="lines"><div class="ln"><svg class="emb s" viewBox="0 0 56 62"><use href="#shield" fill="url(#steel)"/></svg><b>Scrim BR Hebdo #14</b><span class="v">9/25</span></div><div class="ln"><small>20:00 · 10 000 CP</small><span class="v">16 places</span></div></div>
+    <div class="fav"><span class="raise"><svg viewBox="0 0 24 24" fill="none" stroke="#6d6d74" stroke-width="1.6"><use href="#i-star"/></svg></span></div>
+  </div>
+  <div class="rowc raise">
+    <div class="tagc"><svg viewBox="0 0 56 60" preserveAspectRatio="none"><path d="M0 8C0 3 3 0 8 0h30l18 30-18 30H8c-5 0-8-3-8-8z" fill="url(#tagg)"/></svg><span>23 déc</span></div>
+    <div class="lines"><div class="ln"><svg class="emb s" viewBox="0 0 56 62"><use href="#shield" fill="url(#ink)"/></svg><b>BR Cup Saison 2</b><span class="v">18/25</span></div><div class="ln"><small>18:00 · 50 000 FCFA</small><span class="v">7 places</span></div></div>
+    <div class="fav"><span class="raise"><svg viewBox="0 0 24 24" fill="none" stroke="#6d6d74" stroke-width="1.6"><use href="#i-star"/></svg></span></div>
+  </div>
+</div>
+<div class="fade"></div>
+<nav class="tabbar"><a class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4zM8 21h8M12 17v4M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Tournois</a><a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>Mon clan</a><a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg>Classement</a><a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>Lives</a><a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profil</a></nav>
+<div class="homebar"></div></div><div class="cap">Accueil · tournois du jour</div></div>
+
+<!-- ÉCRAN 3 : mon clan -->
+<div class="col r"><div class="phone"><div class="island"></div><div class="glowtop" style="opacity:.6"></div>
+<div class="sb"><span>20:41</span><i>●●● ▮</i></div>
+<div class="scr">
+  <div class="mhd"><span class="btn-r pit" style="width:38px;height:38px">«</span>
+    <div class="t"><svg class="emb s" viewBox="0 0 56 62"><use href="#shield" fill="url(#yg)"/><text x="28" y="37" text-anchor="middle" font-family="Geist" font-weight="700" font-size="13" fill="#1a1200">PWV</text></svg><div><b>Phantom Wolves</b><small>Chef : PWV Kaizen</small></div></div>
+    <span class="btn-r raise" style="width:40px;height:40px"><svg viewBox="0 0 24 24" fill="none" stroke="#a7a7ad" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+    <span class="btn-r raise" style="width:40px;height:40px"><svg viewBox="0 0 24 24" fill="url(#yg)"><use href="#i-star"/></svg></span></div>
+  <div class="pos pit">
+    <h4>Position au classement · <b>Live</b></h4>
+    <div class="posg">
+      <div style="display:flex;gap:10px;align-items:center"><span class="vbar pit"><i style="height:62%"></i></span><div class="stat"><b>62%</b><span>Top 5</span></div></div>
+      <div class="track"><span class="mk best">1</span><span class="mk now">3</span></div>
+      <div style="display:flex;gap:10px;align-items:center"><div class="stat" style="text-align:right"><b>2,4</b><span>Kills / partie</span></div><span class="vbar pit dim"><i style="height:40%"></i></span></div>
+    </div>
+    <div class="form"><span>5 derniers</span><i class="w">#1</i><i>#4</i><i class="w">#2</i><i>#8</i><i class="w">#3</i></div>
+  </div>
+  <div class="dots" style="margin-top:-2px"><i></i><i class="on"></i><i></i><i></i></div>
+  <div class="tabs pit"><span class="on">Infos</span><span>Squad</span><span>Salon</span><span>Stats</span><span class="ar">»</span></div>
+  <div class="ticket">
+    <div class="top" style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--t3)"><span>Masquer</span><span style="text-align:center"><b style="display:block;font:600 15px Geist;color:var(--t1)">BR Cup Saison 2</b>Mar. 23 déc.</span><span>Lobby</span></div>
+    <div class="mid" style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:12px;position:relative">
+      <div class="side"><svg class="emb" viewBox="0 0 56 62" style="width:46px;height:51px"><use href="#shield" fill="url(#yg)"/><text x="28" y="37" text-anchor="middle" font-family="Geist" font-weight="700" font-size="13" fill="#1a1200">PWV</text></svg><b style="font-size:12.5px">Phantom Wolves</b><small><span style="color:var(--y)">●</span> Validé</small></div>
+      <div class="score"><b style="font-size:38px">18:00</b><span>Isolated · 3 parties</span></div>
+      <div class="side"><div style="width:46px;height:51px;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;align-content:center"><i style="height:7px;border-radius:2px;background:var(--y)"></i><i style="height:7px;border-radius:2px;background:var(--y)"></i><i style="height:7px;border-radius:2px;background:var(--y)"></i><i style="height:7px;border-radius:2px;background:var(--y)"></i><i style="height:7px;border-radius:2px;background:var(--y)"></i><i style="height:7px;border-radius:2px;background:var(--y)"></i><i style="height:7px;border-radius:2px;background:var(--y)"></i><i style="height:7px;border-radius:2px;background:var(--y)"></i><i style="height:7px;border-radius:2px;background:var(--y)"></i><i style="height:7px;border-radius:2px;background:var(--y)"></i><i style="height:7px;border-radius:2px;background:var(--y)"></i><i style="height:7px;border-radius:2px;background:var(--y)"></i><i style="height:7px;border-radius:2px;background:var(--y)"></i><i style="height:7px;border-radius:2px;background:var(--y)"></i><i style="height:7px;border-radius:2px;background:var(--y)"></i><i style="height:7px;border-radius:2px;background:#3a3a40"></i><i style="height:7px;border-radius:2px;background:#3a3a40"></i><i style="height:7px;border-radius:2px;background:#3a3a40"></i><i style="height:7px;border-radius:2px;background:#3a3a40"></i><i style="height:7px;border-radius:2px;background:#3a3a40"></i></div><b style="font-size:12.5px">18 / 25</b><small>7 places</small></div>
+    </div>
+    <div class="notch" style="width:126px"><svg viewBox="0 0 118 34" preserveAspectRatio="none"><path d="M0 34c10 0 12-4 14-12L18 8C20 2 24 0 30 0h58c6 0 10 2 12 8l4 14c2 8 4 12 14 12z" fill="url(#notchg)"/></svg><span>Dans 13 j 21 h</span></div>
+  </div>
+  <div class="sec"><h2>Squad <small>4 + 1 rempl.</small></h2><span class="more">»</span></div>
+  <div class="lb">
+    <div class="prow raise"><span class="av c">PK</span><div><b>PWV Kaizen</b><small>Chef · 14 kills</small></div><span class="chips"><i class="w">#1</i><i>#4</i><i class="w">#2</i></span></div>
+    <div class="prow raise"><span class="av">PV</span><div><b>PWV Venom</b><small>Titulaire · 9 kills</small></div><span class="chips"><i class="w">#1</i><i>#4</i><i class="w">#2</i></span></div>
+  </div>
+</div>
+<div class="fade"></div>
+<nav class="tabbar"><a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4zM8 21h8M12 17v4M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Tournois</a><a class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>Mon clan</a><a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg>Classement</a><a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>Lives</a><a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profil</a></nav>
+<div class="homebar"></div></div><div class="cap">Mon clan · suivi du squad</div></div>
+
+</div></body></html>
