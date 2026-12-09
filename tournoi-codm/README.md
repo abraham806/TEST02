@@ -2,7 +2,7 @@
 
 - `index.html` : landing page (présentation, fonctionnement, fonctionnalités, rôles, prochain tournoi, FAQ), avec les visuels de personnages fournis (détourés, dans `img/`).
 - `app.html` : prototype cliquable de la plateforme (un seul fichier, aucune installation).
-Design « Billet de match » (maquettes dans `maquettes/`) : fond blanc, noir, accent jaune. Grands titres et logo en Hitmarker Condensed Black (fichier fourni, sous-ensemble latin embarqué en woff2), sous-titres en Geist, textes en Inter. Favicon SVG : « G » noir sur carré arrondi jaune en dégradé.
+Design « Billet de match » (maquettes dans `maquettes/`) : fond blanc, noir, accent jaune. Grands titres et logo en Big Shoulders Display (Google Fonts, licence libre), sous-titres en Geist, textes en Inter. Favicon SVG : « G » noir sur carré arrondi jaune en dégradé.
 
 En ligne : https://gewgui.vercel.app (landing) et https://gewgui.vercel.app/app.html (application)
 
