@@ -1,0 +1,12 @@
+{
+  "name": "Récup",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "pip install -U -r requirements.txt",
+  "postAttachCommand": {
+    "recup": "pip install -U -q yt-dlp[default] && python app.py"
+  },
+  "forwardPorts": [5000],
+  "portsAttributes": {
+    "5000": { "label": "Récup", "onAutoForward": "openBrowser" }
+  }
+}

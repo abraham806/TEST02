@@ -1,0 +1,50 @@
+RÉCUP — téléchargeur vidéo local (Windows)
+==========================================
+
+1. INSTALLER PYTHON (une seule fois)
+   - Va sur https://www.python.org/downloads/ et installe la dernière version.
+   - IMPORTANT : coche la case « Add python.exe to PATH » sur le premier écran.
+
+2. LANCER
+   - Décompresse ce dossier où tu veux (ex. Documents\Recup).
+   - Double-clique sur « Lancer Recup.bat ».
+   - La première fois, l'installation prend 1 à 3 minutes (Flask, yt-dlp,
+     ffmpeg et Deno se téléchargent automatiquement, rien d'autre à installer).
+   - La page s'ouvre toute seule dans ton navigateur : http://localhost:5000/telecharger
+   - Pour arrêter : ferme la fenêtre noire.
+
+3. UTILISER
+   - Colle un lien → Analyser → choisis Vidéo MP4 (qualité) ou Audio MP3 → Télécharger.
+   - Lien de playlist : active « Télécharger toute la playlist ».
+   - Les fichiers vont dans le dossier « Telechargements » à côté de l'app
+     (bouton « Mes fichiers » en haut à droite).
+
+   CHOISIR LA PARTIE À TÉLÉCHARGER
+   - Après « Analyser », la timeline « Partie à télécharger » s'affiche.
+   - Par défaut : du début à la fin (vidéo complète).
+   - Glisse les poignées ou tape Début / Fin pour ne télécharger qu'un extrait.
+   - Lien partagé à un instant précis (?t=...) : le début est réglé tout seul.
+
+   DÉCOUPER APRÈS LE TÉLÉCHARGEMENT
+   - Clique « Découper » à côté du fichier.
+   - Glisse les deux poignées rouges de la timeline (le temps s'affiche au-dessus),
+     ou tape les temps à la main (ex. 1:30.5), ou utilise « Position actuelle ».
+   - Rapide = instantané, sans perte (coupe calée sur l'image clé, ±1-2 s).
+     Précis = coupe à l'image près, un peu plus lent.
+
+   TA CONNEXION
+   - La pastille en haut affiche ton ping en continu.
+   - « Lancer le test » mesure ping, gigue, débit descendant et montant
+     (≈ 20 s, consomme des données selon ton débit).
+
+4. DEPUIS TON TÉLÉPHONE
+   - Le PC et le téléphone doivent être sur le même Wi-Fi.
+   - Ouvre l'adresse affichée dans la fenêtre noire (ex. http://192.168.1.25:5000).
+   - Si Windows affiche une alerte du pare-feu, clique « Autoriser » (réseau privé).
+   - Le bouton « Enregistrer » envoie le fichier sur le téléphone.
+
+5. SI ÇA NE MARCHE PLUS UN JOUR
+   - YouTube change souvent son site. Ferme et relance « Lancer Recup.bat » :
+     il met yt-dlp à jour automatiquement à chaque démarrage.
+
+Usage personnel : tes propres vidéos, contenus libres de droits ou avec autorisation.

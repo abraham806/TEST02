@@ -1,0 +1,18 @@
+/* Barre de navigation partagée par toutes les pages de Récup */
+/* ===== Barre de navigation (identique à la page d'accueil) ===== */
+nav.top{--grad:linear-gradient(135deg,#B3161D 0%,#E3262E 55%,#FF7A6B 100%);--soft:#F4F4F6;--shadow:0 1px 2px rgba(16,16,20,.04),0 8px 24px -12px rgba(16,16,20,.12);
+  position:relative;z-index:50;display:flex;align-items:center;gap:16px;width:calc(100% - 24px);max-width:1092px;margin:32px auto 0;padding:6px 8px 6px 12px;border-radius:999px}
+nav.top .logo{display:flex;align-items:center;gap:9px;font-family:"Inter Tight",Inter,sans-serif;font-weight:800;font-size:17px;letter-spacing:-.02em;text-transform:uppercase;color:var(--ink);text-decoration:none}
+nav.top .logo i{width:32px;height:32px;border-radius:50%;background:var(--grad);display:grid;place-items:center;box-shadow:0 6px 14px -6px rgba(227,38,46,.8)}
+nav.top .logo i svg{width:16px;height:16px}
+nav.top .logo b{color:var(--red)}
+.nav-pill{position:relative;margin:0 auto;display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(255,255,255,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);box-shadow:var(--shadow)}
+.nav-pill a{position:relative;z-index:1;height:32px;padding:0 15px;display:grid;place-items:center;border-radius:999px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;transition:color .25s}
+.nav-pill a.on{color:#fff}
+.nav-ind{position:absolute;top:4px;height:32px;border-radius:999px;background:var(--grad);box-shadow:0 6px 14px -6px rgba(227,38,46,.8);transition:left .45s cubic-bezier(.3,1.25,.5,1),width .45s cubic-bezier(.3,1.25,.5,1)}
+nav.top .nav-right{display:flex;align-items:center;gap:8px}
+nav.top .nav-right>button{height:36px;padding:0 14px;border-radius:999px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--ink)}
+nav.top .nav-right>button:hover{border-color:#D5D5DA}
+nav.top .nav-right>button svg{width:16px;height:16px}
+@media(max-width:860px){.nav-pill{display:none}nav.top .nav-right{margin-left:auto}}
+@media(max-width:480px){nav.top #openFolderTop span{display:none}}

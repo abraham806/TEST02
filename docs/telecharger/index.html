@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Récup — aperçu</title>
+<meta name="claude:search" content="Aperçu interactif de Récup, une application locale pour télécharger des vidéos ou des MP3 à partir d'un lien. On y colle un lien, choisit la partie et la qualité, suit le téléchargement, découpe le fichier sur une timeline et teste sa connexion. Interface claire et minimaliste avec accents rouges, en mode démo sans vrai téléchargement.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FAFAF9;
+    --surface:#FFFFFF;
+    --ink:#0F0F10;
+    --ink-2:#55555C;
+    --ink-3:#9A9AA2;
+    --line:#E8E8EA;
+    --line-2:#F1F1F2;
+    --red:#E3262E;
+    --red-dark:#C41C24;
+    --red-soft:#FDECEC;
+    --green:#14864B;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(15,15,16,.04), 0 8px 24px -12px rgba(15,15,16,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink)}
+  body{
+    font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;
+    min-height:100vh;display:flex;flex-direction:column;
+  }
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer;border:none;background:none}
+
+  /* ---------- En-tête ---------- */
+  header{
+    max-width:720px;width:100%;margin:0 auto;padding:28px 24px 0;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:17px}
+  .mark{
+    width:30px;height:30px;border-radius:9px;background:var(--red);
+    display:grid;place-items:center;
+  }
+  .mark svg{width:16px;height:16px}
+  .ghost-btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:8px 14px;border-radius:999px;border:1px solid var(--line);
+    background:var(--surface);font-size:13.5px;font-weight:500;color:var(--ink-2);
+    transition:border-color .15s,color .15s;
+  }
+  .ghost-btn:hover{border-color:#D4D4D8;color:var(--ink)}
+  .ghost-btn svg{width:15px;height:15px}
+
+  /* ---------- Contenu ---------- */
+  main{max-width:720px;width:100%;margin:0 auto;padding:64px 24px 48px;flex:1}
+  h1{
+    font-size:clamp(32px,5.4vw,46px);line-height:1.08;letter-spacing:-.035em;
+    font-weight:800;margin-bottom:14px;
+    text-align:center;
+  }
+  h1 em{font-style:normal;color:var(--red)}
+  .lead{color:var(--ink-2);font-size:16.5px;max-width:520px;margin:0 auto 36px;text-align:center}
+
+  /* Champ lien */
+  .url-box{
+    display:flex;align-items:center;gap:8px;
+    background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:7px 7px 7px 18px;box-shadow:var(--shadow);
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .url-box:focus-within{border-color:var(--ink);box-shadow:0 0 0 4px rgba(15,15,16,.05)}
+  .url-box svg.link{width:18px;height:18px;color:var(--ink-3);flex:none}
+  .url-box input{
+    flex:1;min-width:0;border:none;outline:none;background:transparent;
+    font-size:15.5px;padding:10px 4px;
+  }
+  .url-box input::placeholder{color:var(--ink-3)}
+  .paste{
+    padding:9px 12px;border-radius:10px;font-size:13.5px;font-weight:500;color:var(--ink-2);flex:none;
+  }
+  .paste:hover{background:var(--line-2);color:var(--ink)}
+  .primary{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--red);color:#fff;font-weight:600;font-size:15px;
+    padding:12px 20px;border-radius:12px;flex:none;
+    transition:background .15s, transform .05s;
+  }
+  .primary:hover{background:var(--red-dark)}
+  .primary:active{transform:translateY(1px)}
+  .primary:disabled{background:#EBA1A4;cursor:not-allowed}
+  .primary svg{width:17px;height:17px}
+
+  .toggle-row{
+    display:none;align-items:center;gap:10px;margin-top:14px;
+    font-size:14px;color:var(--ink-2);user-select:none;cursor:pointer;width:fit-content;
+  }
+  .toggle-row.show{display:flex}
+  .switch{
+    width:36px;height:21px;border-radius:999px;background:#D9D9DD;position:relative;
+    transition:background .15s;flex:none;
+  }
+  .switch::after{
+    content:"";position:absolute;top:2.5px;left:2.5px;width:16px;height:16px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s;
+  }
+  .toggle-row.on .switch{background:var(--red)}
+  .toggle-row.on .switch::after{transform:translateX(15px)}
+
+  .msg{
+    display:none;margin-top:16px;padding:12px 16px;border-radius:12px;
+    background:var(--red-soft);color:var(--red-dark);font-size:14px;
+  }
+  .msg.show{display:block}
+
+  /* Carte */
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:20px;
+    box-shadow:var(--shadow);margin-top:28px;overflow:hidden;
+    animation:rise .35s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .hidden{display:none !important}
+
+  .preview{display:grid;grid-template-columns:220px 1fr;gap:20px;padding:20px}
+  .thumb{
+    aspect-ratio:16/9;border-radius:12px;background:var(--line-2) center/cover no-repeat;position:relative;
+  }
+  .badge{
+    position:absolute;right:8px;bottom:8px;background:rgba(15,15,16,.85);color:#fff;
+    font-size:12px;font-weight:600;padding:2px 7px;border-radius:6px;
+  }
+  .meta h2{font-size:18px;line-height:1.3;letter-spacing:-.015em;font-weight:700;margin-bottom:6px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .meta .sub{color:var(--ink-2);font-size:14px}
+  .meta .sub span+span::before{content:"·";margin:0 7px;color:var(--ink-3)}
+
+  .options{border-top:1px solid var(--line-2);padding:20px}
+  .label{font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin-bottom:10px}
+  .seg{
+    display:inline-flex;padding:4px;border-radius:12px;background:var(--line-2);margin-bottom:18px;
+  }
+  .seg button{
+    padding:8px 16px;border-radius:9px;font-size:14px;font-weight:600;color:var(--ink-2);
+    display:inline-flex;align-items:center;gap:7px;
+  }
+  .seg button svg{width:15px;height:15px}
+  .seg button.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+  .chip{
+    padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);
+    font-size:14px;font-weight:500;background:var(--surface);transition:all .12s;
+  }
+  .chip:hover{border-color:#CFCFD4}
+  .chip.active{border-color:var(--red);background:var(--red-soft);color:var(--red-dark);font-weight:600}
+  .chip small{color:var(--ink-3);font-weight:500;margin-left:4px}
+  .chip.active small{color:var(--red)}
+  .mp3-note{font-size:14px;color:var(--ink-2);margin-bottom:22px}
+  .options .primary{width:100%;padding:14px 20px}
+
+  /* Playlist */
+  .pl-list{max-height:280px;overflow:auto;border-top:1px solid var(--line-2)}
+  .pl-item{display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid var(--line-2)}
+  .pl-item:last-child{border-bottom:none}
+  .pl-n{width:24px;text-align:right;font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;flex:none}
+  .pl-thumb{width:72px;aspect-ratio:16/9;border-radius:6px;background:var(--line-2) center/cover;flex:none}
+  .pl-title{font-size:14px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pl-dur{font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;flex:none}
+
+  /* Progression */
+  .progress-card{padding:22px}
+  .p-top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:12px}
+  .p-status{font-weight:600;font-size:15px}
+  .p-title{color:var(--ink-2);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .p-pct{font-size:28px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .bar{height:8px;border-radius:999px;background:var(--line-2);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--red);border-radius:999px;transition:width .4s ease}
+  .bar.indeterminate i{width:35%;animation:slide 1.1s ease-in-out infinite}
+  @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+  .p-stats{display:flex;gap:20px;margin-top:12px;font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .p-stats b{color:var(--ink-2);font-weight:600}
+
+  .done-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .check{width:36px;height:36px;border-radius:50%;background:#E6F4EC;display:grid;place-items:center;flex:none}
+  .check svg{width:18px;height:18px;color:var(--green)}
+  .files{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:16px;max-height:260px;overflow-y:auto}
+  .file{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line-2)}
+  .file:last-child{border-bottom:none}
+  .file-name{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .file a{font-size:13.5px;font-weight:600;color:var(--red);text-decoration:none;flex:none}
+  .file a:hover{text-decoration:underline}
+  .row-btns{display:flex;gap:10px;flex-wrap:wrap}
+  .secondary{
+    display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:12px;
+    border:1.5px solid var(--line);font-weight:600;font-size:14px;background:var(--surface);
+  }
+  .secondary:hover{border-color:#CFCFD4}
+  .secondary svg{width:16px;height:16px}
+
+  .spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- Pastille ping (en-tête) ---------- */
+  .head-right{display:flex;align-items:center;gap:8px}
+  .net-pill{
+    display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:999px;
+    border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:600;
+    color:var(--ink-2);font-variant-numeric:tabular-nums;
+  }
+  .net-pill i{width:8px;height:8px;border-radius:50%;background:var(--ink-3)}
+  .net-pill.good i{background:#1FA463;box-shadow:0 0 0 3px #E3F5EB}
+  .net-pill.mid i{background:#E8A317;box-shadow:0 0 0 3px #FCF1D9}
+  .net-pill.bad i{background:var(--red);box-shadow:0 0 0 3px var(--red-soft)}
+
+  /* ---------- Graphique débit ---------- */
+  .spark-wrap{margin-top:16px;border:1px solid var(--line-2);border-radius:12px;padding:12px 12px 6px;background:#FCFCFC}
+  .spark-head{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3);margin-bottom:4px}
+  .spark-head b{color:var(--ink);font-weight:700}
+  #spark{width:100%;height:70px;display:block}
+  .p-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .p-cell{background:var(--line-2);border-radius:10px;padding:9px 12px}
+  .p-cell span{display:block;font-size:11.5px;color:var(--ink-3);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+  .p-cell b{font-size:14.5px;font-variant-numeric:tabular-nums}
+
+  .file .cut-btn{
+    font-size:13px;font-weight:600;color:var(--ink-2);padding:5px 10px;border-radius:8px;border:1px solid var(--line);flex:none;
+  }
+  .file .cut-btn:hover{border-color:#CFCFD4;color:var(--ink)}
+
+  /* ---------- Découpage ---------- */
+  .trim{padding:22px}
+  .trim-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+  .x{width:32px;height:32px;border-radius:10px;font-size:20px;line-height:1;color:var(--ink-3);flex:none}
+  .x:hover{background:var(--line-2);color:var(--ink)}
+  .player{border-radius:14px;overflow:hidden;background:#0F0F10;margin-bottom:18px}
+  .player video{width:100%;max-height:360px;display:block;background:#0F0F10}
+  .player.audio{background:var(--line-2);padding:14px}
+  .player audio{width:100%;display:block}
+  .timeline{position:relative;height:112px;margin:0 8px 10px;user-select:none;touch-action:none}
+  .tl-track{
+    position:absolute;left:0;right:0;top:34px;height:56px;border-radius:10px;background:#1B1B1E;
+    overflow:hidden;cursor:pointer;
+  }
+  .tl-strip{position:absolute;inset:0;display:flex}
+  .tl-strip div{flex:1;background:#2A2A2E center/cover no-repeat;border-right:1px solid rgba(0,0,0,.35)}
+  .tl-strip.audio div{background:none}
+  .tl-wave{position:absolute;inset:0;display:flex;align-items:center;gap:2px;padding:0 4px}
+  .tl-wave i{flex:1;background:#5A5A60;border-radius:2px}
+  .tl-shade{position:absolute;top:0;bottom:0;background:rgba(250,250,249,.78);pointer-events:none}
+  .tl-shade.l{left:0}
+  .tl-shade.r{right:0}
+  .tl-sel{position:absolute;top:0;bottom:0;border-top:3px solid var(--red);border-bottom:3px solid var(--red);pointer-events:none}
+  .tl-head{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);left:0;pointer-events:none;z-index:2}
+  .tl-handle{
+    position:absolute;top:34px;height:56px;width:16px;margin-left:-8px;z-index:3;
+    background:var(--red);border-radius:5px;cursor:ew-resize;outline:none;
+    display:grid;place-items:center;touch-action:none;
+  }
+  .tl-handle::before{content:"";width:2px;height:18px;border-left:2px solid rgba(255,255,255,.85);border-right:2px solid rgba(255,255,255,.85)}
+  .tl-handle:focus-visible{box-shadow:0 0 0 4px rgba(227,38,46,.25)}
+  .tl-handle.dragging,.tl-handle:hover{background:var(--red-dark)}
+  .tl-bubble{
+    position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);
+    background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;padding:4px 8px;border-radius:7px;
+    white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none;
+  }
+  .tl-bubble::after{
+    content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);
+    border:5px solid transparent;border-top-color:var(--ink);
+  }
+  .tl-handle.end .tl-bubble{background:var(--red-dark)}
+  .tl-handle.end .tl-bubble::after{border-top-color:var(--red-dark)}
+  .tl-ticks{position:absolute;left:0;right:0;top:96px;height:14px;font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .tl-ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+  .tl-ticks span:first-child{transform:none}
+  .tl-ticks span:last-child{transform:translateX(-100%)}
+  .tl-hint{font-size:12.5px;color:var(--ink-3);margin:0 0 18px}
+  .trim-row{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:end;margin-bottom:20px}
+  .tfield label,.tdur label{display:block;font-size:12px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+  .tfield input{
+    width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;font-size:15px;
+    font-variant-numeric:tabular-nums;outline:none;
+  }
+  .tfield input:focus{border-color:var(--ink)}
+  .tfield button{margin-top:6px;font-size:12.5px;font-weight:600;color:var(--red)}
+  .tfield button:hover{text-decoration:underline}
+  .tdur{text-align:center;padding-bottom:30px}
+  .tdur b{font-size:17px;font-variant-numeric:tabular-nums}
+  .trim .row-btns .primary{flex:1}
+  .cut-progress{margin-top:16px}
+  .cut-progress .p-title{margin-top:8px}
+
+  /* ---------- Connexion ---------- */
+  .net{padding:22px}
+  .net-top{display:flex;align-items:center;gap:16px}
+  .net-tt{flex:0 1 auto;min-width:0}
+  .net-top h3{font-size:16px;letter-spacing:-.015em;line-height:1;white-space:nowrap}
+  .net-top p{font-size:12.5px;color:var(--ink-3)}
+  .net-grid{display:flex;justify-content:flex-start;gap:16px}
+  .net .primary#speedBtn{flex:none;width:30px;height:30px;padding:0;display:grid;place-items:center;margin-left:auto;border-radius:9px;background:var(--ink);color:#fff}
+  .net .primary#speedBtn:hover{background:#2A2A2E}
+  .net .primary#speedBtn:disabled{background:#55555C}
+  .net .primary#speedBtn svg{width:14px;height:14px}
+  .net .primary#speedBtn:disabled svg{animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .tile{position:relative;display:inline-flex;align-items:center;gap:5px;padding:4px 0;white-space:nowrap}
+  .tile svg{width:16px;height:16px;flex:none}
+  .t-ping svg{color:var(--red)}.t-jit svg{color:#E8A317}.t-down svg{color:#1FA463}.t-up svg{color:#2F6FEB}
+  .tile b{font-size:16px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .tile small{font-size:11.5px;color:var(--ink-3);font-weight:500;margin-left:-2px}
+  .tile span.verdict{display:none}
+  .tile.active::after{content:"";position:absolute;left:0;bottom:-2px;height:2px;border-radius:2px;width:var(--pct,0%);background:var(--red);transition:width .25s}
+  .tile.active b{color:var(--red)}
+  .net-meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-size:13px;color:var(--ink-2)}
+  .net-meta span b{color:var(--ink);font-weight:600}
+  #netCard{background:transparent;border:0;box-shadow:none;border-radius:0}
+  #netCard .net{padding:22px 2px}
+  .net-line{flex:1;min-width:24px;height:1px;background:linear-gradient(90deg,#0F0F10,rgba(15,15,16,0))}
+  .net-sep{width:86%;margin:18px auto 0;border:0;border-top:1px solid #E2E2E6}
+  .net-foot{margin-top:14px;font-size:12.5px;color:var(--ink-3)}
+  .net .primary{padding:10px 16px;font-size:14px}
+
+  /* ---------- Partie à télécharger ---------- */
+  .range-box{margin-bottom:20px}
+  .clip-banner{
+    display:flex;gap:10px;align-items:flex-start;background:var(--red-soft);color:var(--red-dark);
+    border-radius:12px;padding:11px 14px;font-size:14px;margin-bottom:12px;
+  }
+  .clip-banner svg{width:18px;height:18px;flex:none;margin-top:1px}
+  .clip-banner b{font-variant-numeric:tabular-nums}
+  .range-box{padding-bottom:20px;border-bottom:1px solid var(--line-2);margin-bottom:20px}
+  .range-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;min-height:28px}
+  .reset-btn{font-size:13px;font-weight:600;color:var(--red);padding:4px 10px;border-radius:8px}
+  .reset-btn:hover{background:var(--red-soft)}
+  .timeline.pre{height:96px;margin:0 8px 4px}
+  .timeline.pre .tl-track{top:34px;height:40px;background:#E9E9EC}
+  .timeline.pre .tl-handle{top:34px;height:40px}
+  .timeline.pre .tl-handle::before{height:14px}
+  .timeline.pre .tl-ticks{top:80px}
+  .pre-bg{position:absolute;inset:0;background-repeat:repeat-x;background-size:auto 100%;background-position:left center;opacity:.95}
+  .range-fields{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-top:14px}
+  .range-fields .tdur{padding-bottom:10px;text-align:left}
+  .range-fields .tdur b{font-size:15px}
+
+  .demo-bar{background:var(--ink);color:#fff}
+  .demo-in{max-width:720px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13.5px}
+  .demo-in b{font-weight:700}
+  .demo-in span{color:#C9C9CE;flex:1 1 260px}
+  .demo-in button{background:#2A2A2E;color:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600}
+  .demo-in button:hover{background:var(--red)}
+  #demoToast{
+    position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;max-width:calc(100% - 32px);
+    transition:opacity .2s,transform .2s;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.2)
+  }
+  #demoToast.show{opacity:1;transform:translate(-50%,0)}
+
+  footer{
+    max-width:720px;width:100%;margin:0 auto;padding:24px;
+    font-size:12.5px;color:var(--ink-3);border-top:1px solid var(--line);
+  }
+
+  @media (max-width:600px){
+    main{padding-top:40px}
+    .url-box{flex-wrap:wrap;padding:8px}
+    .url-box input{flex-basis:calc(100% - 40px)}
+    .url-box .primary{width:100%}
+    .paste{display:none}
+    .preview{grid-template-columns:1fr}
+    .ghost-btn span{display:none}
+    .net-line{display:none}.net-top{flex-wrap:wrap;row-gap:14px}.net-tt{flex:1}.net-grid{order:3;flex-basis:100%;justify-content:space-between;gap:8px}
+    .trim-row{grid-template-columns:1fr 1fr}
+    .tdur{grid-column:1/-1;grid-row:2;text-align:left;padding-bottom:0}
+    .p-grid{grid-template-columns:1fr 1fr}
+  }
+
+</style>
+<link rel="stylesheet" href="nav.css">
+</head>
+<body>
+<!-- ===== Fond décoratif (même style que la landing) : lueur, grille, icônes floues ===== -->
+<style>
+  html,body{background:var(--bg)}
+  body{background:transparent}
+  .fond{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+  .fond .glow{position:absolute;left:0;right:0;top:0;height:620px;background:
+    radial-gradient(60% 55% at 50% 0%,#FFD3CE 0%,#FFE7E3 38%,rgba(255,255,255,0) 72%),
+    radial-gradient(30% 30% at 12% 18%,rgba(255,170,160,.32),rgba(255,255,255,0) 70%),
+    radial-gradient(30% 30% at 88% 22%,rgba(255,190,170,.32),rgba(255,255,255,0) 70%)}
+  .fond .grid{position:absolute;inset:0;background-image:linear-gradient(#E4E4E8 1px,transparent 1px),linear-gradient(90deg,#E4E4E8 1px,transparent 1px);background-size:24px 24px;opacity:.64;
+    -webkit-mask-image:radial-gradient(ellipse 62% 58% at 50% 50%,#000 0%,rgba(0,0,0,.55) 45%,transparent 82%);mask-image:radial-gradient(ellipse 62% 58% at 50% 50%,#000 0%,rgba(0,0,0,.55) 45%,transparent 82%)}
+  .fond .d{position:absolute;left:0;top:0;will-change:transform}
+  .fond .d>i{display:grid;place-items:center;width:var(--s);height:var(--s);filter:blur(26px);animation:fbob var(--t) ease-in-out infinite alternate;animation-delay:var(--dl)}
+  .fond .d svg{width:46%;height:46%}
+  .fond .w>i{border-radius:28%;background:#fff;border:1px solid #E7E7EA;box-shadow:0 10px 24px -10px rgba(30,30,40,.28);color:#0F0F10}
+  .fond .r>i{border-radius:50%;background:linear-gradient(135deg,#B3161D,#E3262E 55%,#FF7A6B);color:#fff}
+  .fond .k>i{border-radius:30%;background:#16161A;color:#fff}
+  @keyframes fbob{from{transform:translate3d(0,-7px,0) rotate(calc(var(--r) - 6deg))}to{transform:translate3d(0,7px,0) rotate(calc(var(--r) + 6deg))}}
+  @media(prefers-reduced-motion:reduce){.fond .d>i{animation:none}}
+</style>
+<div class="fond" aria-hidden="true"><div class="glow"></div><div class="grid"></div></div>
+<script>
+(() => {
+  const host = document.querySelector(".fond"), RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const I = [
+    '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
+    '<path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>',
+    '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" fill="currentColor"/>',
+    '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+    '<path d="M14 5l6 6-6 6v-3.5c-5 0-8 1.5-10 5 .5-6 3.5-9.5 10-10.5z" fill="currentColor"/>',
+    '<rect x="4" y="5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/>',
+    '<path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="6.5" cy="17.5" r="2.5" fill="currentColor"/>'
+  ];
+  const K = ["w","w","w","r","k","w","r"];
+  let s = 11; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const n = innerWidth < 760 ? 6 : 12, P = [];
+  for (let i = 0; i < n; i++) {
+    const z = rnd(), x = rnd() < .85 ? (rnd() < .5 ? 1 + rnd() * 21 : 78 + rnd() * 21) : 30 + rnd() * 40;
+    const central = x > 25 && x < 75, size = central ? 34 + rnd() * 14 : 40 + z * 40;
+    const el = document.createElement("div"); el.className = "d " + K[Math.floor(rnd() * K.length)];
+    el.innerHTML = `<i><svg viewBox="0 0 24 24">${I[Math.floor(rnd() * I.length)]}</svg></i>`;
+    el.style.cssText = `left:${x}%;--s:${size.toFixed(0)}px;--t:${(3.2 + rnd() * 3.5).toFixed(2)}s;--dl:${(-rnd() * 6).toFixed(2)}s;--r:${((rnd() - .5) * 40).toFixed(0)}deg;opacity:${(.8 * (central ? .35 : .5 + z * .5)).toFixed(2)}`;
+    host.appendChild(el);
+    P.push({el, y0: rnd(), k: .18 + z * .55, spin: (rnd() < .5 ? -1 : 1) * (.02 + rnd() * .05)});
+  }
+  let H = innerHeight, last = scrollY, v = 0, raf = 0;
+  const place = sy => { for (const p of P) { const span = H + 280; let y = (p.y0 * span - sy * p.k) % span; if (y < 0) y += span; y -= 140;
+    const st = 1 + Math.min(.35, Math.abs(v) * .004 * p.k);
+    p.el.style.transform = `translate3d(0,${y.toFixed(1)}px,0) rotate(${(sy * p.spin + v * .25 * p.k).toFixed(1)}deg) scale(${(1 / Math.sqrt(st)).toFixed(3)},${st.toFixed(3)})`; } };
+  const tick = () => { const sy = scrollY, dv = sy - last; last = sy; v += (dv - v) * .18; place(sy); raf = Math.abs(v) > .05 || dv ? requestAnimationFrame(tick) : 0; };
+  place(scrollY);
+  if (!RM) addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(tick); }, {passive:true});
+  addEventListener("resize", () => { H = innerHeight; place(scrollY); });
+})();
+</script>
+<div class="demo-bar"><div class="demo-in">
+  <span><b>Mode démo</b> : le serveur est simulé, aucune vraie vidéo n'est téléchargée. Essaie :</span>
+  <button type="button" data-demo-url="https://www.youtube.com/watch?v=dQw4w9WgXcQ">Une vidéo</button>
+  <button type="button" data-demo-url="https://youtu.be/dQw4w9WgXcQ?t=12">Lien avec ?t=</button>
+  <button type="button" data-demo-url="https://www.youtube.com/playlist?list=PLdemo123">Une playlist</button>
+</div></div>
+
+<nav class="top" id="nav" data-page="telecharger" data-home="../">
+  <button class="ghost-btn" id="openFolderTop" title="Ouvrir le dossier des téléchargements">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    <span>Mes fichiers</span>
+  </button>
+</nav>
+<script src="nav.js"></script>
+
+<main>
+  <h1>Colle ici le <em>lien</em><br>de ta vidéo.</h1>
+  <p class="lead">Copie l'adresse de la vidéo (ou de la playlist), colle-la dans le champ ci-dessous, puis clique sur Analyser.</p>
+
+  <form class="url-box" id="form" autocomplete="off">
+    <svg class="link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>
+    <input id="url" type="url" placeholder="https://www.youtube.com/watch?v=…" required>
+    <button type="button" class="paste" id="pasteBtn">Coller</button>
+    <button type="submit" class="primary" id="analyzeBtn">Analyser</button>
+  </form>
+
+  <div class="toggle-row" id="plToggle" role="switch" aria-checked="false" tabindex="0">
+    <div class="switch"></div>
+    Télécharger toute la playlist
+  </div>
+
+  <div class="msg" id="msg"></div>
+
+  <!-- Aperçu + options -->
+  <section class="card hidden" id="previewCard">
+    <div class="preview">
+      <div class="thumb" id="pThumb"><span class="badge hidden" id="pBadge"></span></div>
+      <div class="meta">
+        <h2 id="pTitle"></h2>
+        <div class="sub" id="pSub"></div>
+      </div>
+    </div>
+
+    <div class="pl-list hidden" id="plList"></div>
+
+    <div class="options">
+      <div class="range-box" id="rangeBox">
+        <div class="range-head">
+          <div class="label" style="margin:0">Partie à télécharger</div>
+          <button type="button" class="reset-btn hidden" id="preReset">Vidéo complète</button>
+        </div>
+        <div class="clip-banner hidden" id="clipBanner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span id="clipText"></span>
+        </div>
+        <div class="timeline pre" id="preTimeline">
+          <div class="tl-track" id="preTrack">
+            <div class="pre-bg" id="preBg"></div>
+            <div class="tl-shade l" id="preShadeL"></div>
+            <div class="tl-shade r" id="preShadeR"></div>
+            <div class="tl-sel" id="preSel"></div>
+          </div>
+          <div class="tl-handle start" id="hPreStart" tabindex="0" role="slider" aria-label="Début de la partie"><span class="tl-bubble" id="bPreStart">0:00</span></div>
+          <div class="tl-handle end" id="hPreEnd" tabindex="0" role="slider" aria-label="Fin de la partie"><span class="tl-bubble" id="bPreEnd">0:00</span></div>
+          <div class="tl-ticks" id="preTicks"></div>
+        </div>
+        <div class="range-fields">
+          <div class="tfield"><label for="rStartIn">Début</label><input id="rStartIn" value="0:00" inputmode="decimal" placeholder="0:00"></div>
+          <div class="tfield"><label for="rEndIn">Fin</label><input id="rEndIn" inputmode="decimal" placeholder="fin"></div>
+          <div class="tdur"><label>Durée</label><b id="rDur">—</b></div>
+        </div>
+      </div>
+
+      <div class="label">Format</div>
+      <div class="seg" id="seg">
+        <button type="button" data-mode="video" class="active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3z"/></svg>
+          Vidéo MP4
+        </button>
+        <button type="button" data-mode="mp3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          Audio MP3
+        </button>
+      </div>
+
+      <div id="videoOpts">
+        <div class="label">Qualité</div>
+        <div class="chips" id="chips"></div>
+      </div>
+      <p class="mp3-note hidden" id="mp3Note">Son seul, converti en MP3 192 kbps. Idéal pour les voix off, speechs et musiques.</p>
+
+      <button class="primary" id="dlBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+        <span id="dlLabel">Télécharger</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Progression / résultat -->
+  <section class="card hidden" id="progressCard">
+    <div class="progress-card" id="progressBody">
+      <div class="p-top">
+        <div style="min-width:0">
+          <div class="p-status" id="pgStatus">Préparation…</div>
+          <div class="p-title" id="pgTitle"></div>
+        </div>
+        <div class="p-pct" id="pgPct">0%</div>
+      </div>
+      <div class="bar indeterminate" id="pgBar"><i></i></div>
+      <div class="p-stats">
+        <span id="pgItem" class="hidden"></span>
+        <span>Vitesse <b id="pgSpeed">—</b></span>
+        <span>Restant <b id="pgEta">—</b></span>
+      </div>
+      <div class="spark-wrap">
+        <div class="spark-head"><span>Débit en direct</span><span><b id="pgNow">—</b></span></div>
+        <canvas id="spark"></canvas>
+      </div>
+      <div class="p-grid">
+        <div class="p-cell"><span>Téléchargé</span><b id="pgSize">—</b></div>
+        <div class="p-cell"><span>Moyenne</span><b id="pgAvg">—</b></div>
+        <div class="p-cell"><span>Pointe</span><b id="pgPeak">—</b></div>
+      </div>
+    </div>
+
+    <div class="progress-card hidden" id="doneBody">
+      <div class="done-head">
+        <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+        <div>
+          <div class="p-status" id="doneTitle">Terminé</div>
+          <div class="p-title">Les fichiers sont déjà dans ton dossier « Telechargements ».</div>
+        </div>
+      </div>
+      <div class="files" id="files"></div>
+      <div class="row-btns">
+        <button class="secondary" id="openFolderDone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          Ouvrir le dossier
+        </button>
+        <button class="secondary" id="newBtn">Nouveau lien</button>
+      </div>
+    </div>
+  </section>
+  <!-- Découpage -->
+  <section class="card hidden" id="trimCard">
+    <div class="trim">
+      <div class="trim-head">
+        <div style="min-width:0">
+          <div class="p-status">Découper</div>
+          <div class="p-title" id="trimName"></div>
+        </div>
+        <button class="x" id="trimClose" title="Fermer">×</button>
+      </div>
+
+      <div class="player" id="player">
+        <video id="trimVideo" controls playsinline preload="metadata"></video>
+        <audio id="trimAudio" controls preload="metadata" class="hidden"></audio>
+      </div>
+
+      <div class="timeline" id="timeline">
+        <div class="tl-track" id="tlTrack">
+          <div class="tl-strip" id="tlStrip"></div>
+          <div class="tl-shade l" id="shadeL"></div>
+          <div class="tl-shade r" id="shadeR"></div>
+          <div class="tl-sel" id="tlSel"></div>
+          <div class="tl-head" id="tlHead"></div>
+        </div>
+        <div class="tl-handle start" id="hStart" tabindex="0" role="slider" aria-label="Début de l'extrait"><span class="tl-bubble" id="bStart">0:00.0</span></div>
+        <div class="tl-handle end" id="hEnd" tabindex="0" role="slider" aria-label="Fin de l'extrait"><span class="tl-bubble" id="bEnd">0:00.0</span></div>
+        <div class="tl-ticks" id="tlTicks"></div>
+      </div>
+      <p class="tl-hint">Glisse les poignées rouges, clique sur la bande pour déplacer la lecture, ou utilise les flèches du clavier (Maj + flèche = 1 s).</p>
+
+      <div class="trim-row">
+        <div class="tfield">
+          <label for="tStart">Début</label>
+          <input id="tStart" value="0:00.0" inputmode="decimal">
+          <button type="button" id="setStart">↳ Position actuelle</button>
+        </div>
+        <div class="tdur"><label>Durée de l'extrait</label><b id="tDur">—</b></div>
+        <div class="tfield">
+          <label for="tEnd">Fin</label>
+          <input id="tEnd" value="0:00.0" inputmode="decimal">
+          <button type="button" id="setEnd">↳ Position actuelle</button>
+        </div>
+      </div>
+
+      <div class="label">Mode de découpe</div>
+      <div class="seg" id="cutSeg">
+        <button type="button" data-m="fast" class="active">Rapide</button>
+        <button type="button" data-m="precise">Précis</button>
+      </div>
+      <p class="mp3-note" id="cutNote"></p>
+
+      <div class="row-btns">
+        <button class="secondary" id="previewCut">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          Voir l'extrait
+        </button>
+        <button class="primary" id="cutBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg>
+          Découper l'extrait
+        </button>
+      </div>
+
+      <div class="cut-progress hidden" id="cutProgress">
+        <div class="bar" id="cutBar"><i></i></div>
+        <div class="p-title" id="cutStatus">Découpage…</div>
+      </div>
+      <div class="files hidden" id="cutResult" style="margin-top:16px;margin-bottom:0"></div>
+    </div>
+  </section>
+
+  <!-- Connexion -->
+  <section class="card" id="netCard">
+    <div class="net">
+      <div class="net-top">
+        <h3 class="net-tt">Vitesse</h3>
+        <div class="net-grid">
+          <div class="tile t-ping" id="tPing" title="Ping"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Ping"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><b id="vPing">—</b><small>ms</small><span class="verdict" id="dPing"></span></div>
+          <div class="tile t-jit" id="tJitter" title="Gigue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Gigue"><path d="M2 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/></svg><b id="vJitter">—</b><small>ms</small><span class="verdict" id="dJitter"></span></div>
+          <div class="tile t-down" id="tDown" title="Débit descendant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="Descendant"><path d="M12 4v15M6 13l6 6 6-6"/></svg><b id="vDown">—</b><small>Mbit/s</small><span class="verdict" id="dDown"></span></div>
+          <div class="tile t-up" id="tUp" title="Débit montant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="Montant"><path d="M12 20V5M6 11l6-6 6 6"/></svg><b id="vUp">—</b><small>Mbit/s</small><span class="verdict" id="dUp"></span></div>
+        </div>
+        <i class="net-line" aria-hidden="true"></i>
+        <button class="primary" id="speedBtn" aria-label="Lancer le test de vitesse" title="Lancer le test de vitesse">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3.5V8H16"/></svg>
+          <span id="speedLabel" class="sr">Test</span>
+        </button>
+      </div>
+      <hr class="net-sep">
+      <div class="net-meta" id="netMeta"></div>
+      <p class="net-foot" id="netFoot"><span id="netSub">Ping, gigue et débits mesurés depuis ce PC.</span> Le test dure environ 20 secondes et consomme des données selon ton débit (≈ 10 à 150 Mo). Serveurs : Cloudflare.</p>
+    </div>
+  </section>
+</main>
+
+<div id="demoToast" role="status"></div>
+<footer>Outil local à usage personnel : tes propres vidéos, contenus libres de droits ou avec autorisation.</footer>
+
+<script src="demo-mock.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+if (location.protocol === "file:") {
+  window.addEventListener("DOMContentLoaded", () => {
+    $("msg").innerHTML = "Ne pas ouvrir ce fichier directement. Ferme cette page, double-clique sur <b>« Lancer Recup.bat »</b> dans le dossier de l'app : la page s'ouvrira toute seule à l'adresse <b>http://localhost:5000</b>.";
+    $("msg").classList.add("show");
+    $("analyzeBtn").disabled = true;
+  });
+}
+const state = { url: "", playlist: false, info: null, mode: "video", quality: "best", job: null, timer: null };
+
+/* ---------- Utilitaires ---------- */
+function fmtDur(s){
+  if(!s && s!==0) return "";
+  s = Math.round(s);
+  const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+  return h ? `${h}:${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}` : `${m}:${String(sec).padStart(2,"0")}`;
+}
+function fmtViews(n){
+  if(!n) return "";
+  if(n>=1e9) return (n/1e9).toFixed(1).replace(".0","")+" Md vues";
+  if(n>=1e6) return (n/1e6).toFixed(1).replace(".0","")+" M vues";
+  if(n>=1e3) return Math.round(n/1e3)+" k vues";
+  return n+" vues";
+}
+function fmtSpeed(b){
+  if(!b) return "—";
+  if(b>1048576) return (b/1048576).toFixed(1).replace(".", ",")+" Mo/s";
+  return Math.round(b/1024)+" Ko/s";
+}
+function esc(t){ const d=document.createElement("div"); d.textContent=t??""; return d.innerHTML; }
+function showMsg(t){ $("msg").textContent=t; $("msg").classList.add("show"); }
+function hideMsg(){ $("msg").classList.remove("show"); }
+async function api(path, body){
+  const r = await fetch(path, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
+  const j = await r.json().catch(()=>({error:"Réponse invalide du serveur."}));
+  if(!r.ok) throw new Error(j.error || "Erreur inconnue.");
+  return j;
+}
+function setBusy(btn, busy, label){
+  btn.disabled = busy;
+  if(busy){ btn.dataset.html = btn.innerHTML; btn.innerHTML = `<span class="spinner"></span>${label||""}`; }
+  else if(btn.dataset.html){ btn.innerHTML = btn.dataset.html; }
+}
+
+/* ---------- Lien & playlist ---------- */
+const plToggle = $("plToggle");
+function hasList(u){ return /[?&]list=/.test(u) || /\/playlist\b/.test(u); }
+function setPlaylist(on){
+  state.playlist = on;
+  plToggle.classList.toggle("on", on);
+  plToggle.setAttribute("aria-checked", on);
+}
+$("url").addEventListener("input", (e)=>{
+  const u = e.target.value.trim();
+  const show = hasList(u);
+  plToggle.classList.toggle("show", show);
+  setPlaylist(show && /\/playlist\b/.test(u));
+});
+plToggle.addEventListener("click", ()=>{ setPlaylist(!state.playlist); if(state.info) analyze(); });
+plToggle.addEventListener("keydown", (e)=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); plToggle.click(); }});
+
+$("pasteBtn").addEventListener("click", async ()=>{
+  try{
+    const t = await navigator.clipboard.readText();
+    $("url").value = t.trim();
+    $("url").dispatchEvent(new Event("input"));
+    analyze();
+  }catch{ $("url").focus(); }
+});
+
+$("form").addEventListener("submit", (e)=>{ e.preventDefault(); analyze(); });
+
+/* ---------- Analyse ---------- */
+async function analyze(){
+  const url = $("url").value.trim();
+  if(!url) return;
+  hideMsg();
+  stopPolling();
+  $("progressCard").classList.add("hidden");
+  setBusy($("analyzeBtn"), true, "Analyse");
+  try{
+    const info = await api("/api/info", {url, playlist: state.playlist});
+    state.url = url; state.info = info;
+    renderPreview(info);
+  }catch(err){
+    $("previewCard").classList.add("hidden");
+    showMsg(err.message);
+  }finally{
+    setBusy($("analyzeBtn"), false);
+  }
+}
+
+function renderPreview(info){
+  const card = $("previewCard");
+  $("pThumb").style.backgroundImage = info.thumbnail ? `url("${info.thumbnail}")` : "";
+  $("pTitle").textContent = info.title;
+  const badge = $("pBadge");
+
+  if(info.type === "playlist"){
+    badge.textContent = `${info.count} vidéos`; badge.classList.remove("hidden");
+    $("pSub").innerHTML = [info.uploader, "Playlist"].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("");
+    $("plList").innerHTML = info.entries.map((e,i)=>`
+      <div class="pl-item">
+        <span class="pl-n">${i+1}</span>
+        <div class="pl-thumb" style="background-image:url('${e.thumbnail||""}')"></div>
+        <span class="pl-title">${esc(e.title)}</span>
+        <span class="pl-dur">${fmtDur(e.duration)}</span>
+      </div>`).join("");
+    $("plList").classList.remove("hidden");
+    $("dlLabel").textContent = `Télécharger les ${info.count} vidéos`;
+  }else{
+    if(info.duration){ badge.textContent = fmtDur(info.duration); badge.classList.remove("hidden"); }
+    else badge.classList.add("hidden");
+    $("pSub").innerHTML = [info.uploader, fmtViews(info.views)].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join("");
+    $("plList").classList.add("hidden");
+    $("dlLabel").textContent = "Télécharger";
+  }
+  renderRange(info);
+  renderChips(info);
+  setMode(state.mode);
+  card.classList.remove("hidden");
+  card.style.animation="none"; card.offsetHeight; card.style.animation="";
+}
+
+function renderChips(info){
+  const levels = [2160,1440,1080,720,480,360];
+  let avail = levels;
+  if(info.type==="video" && info.heights && info.heights.length){
+    const max = info.heights[0];
+    avail = levels.filter(h => h <= max);
+  }
+  const names = {2160:"4K",1440:"2K",1080:"1080p",720:"720p",480:"480p",360:"360p"};
+  const chips = [{q:"best", label:"Meilleure", small:info.type==="video"&&info.heights?.[0] ? (names[info.heights[0]]||info.heights[0]+"p") : ""}]
+    .concat(avail.map(h=>({q:String(h), label:names[h]})));
+  if(!chips.some(c=>c.q===state.quality)) state.quality = "best";
+  $("chips").innerHTML = chips.map(c=>`<button type="button" class="chip ${c.q===state.quality?"active":""}" data-q="${c.q}">${c.label}${c.small?`<small>${c.small}</small>`:""}</button>`).join("");
+}
+$("chips").addEventListener("click",(e)=>{
+  const b = e.target.closest(".chip"); if(!b) return;
+  state.quality = b.dataset.q;
+  [...$("chips").children].forEach(c=>c.classList.toggle("active", c===b));
+});
+
+function setMode(mode){
+  state.mode = mode;
+  [...$("seg").children].forEach(b=>b.classList.toggle("active", b.dataset.mode===mode));
+  $("videoOpts").classList.toggle("hidden", mode!=="video");
+  $("mp3Note").classList.toggle("hidden", mode!=="mp3");
+}
+$("seg").addEventListener("click",(e)=>{ const b=e.target.closest("button"); if(b) setMode(b.dataset.mode); });
+
+/* ---------- Téléchargement ---------- */
+$("dlBtn").addEventListener("click", async ()=>{
+  hideMsg();
+  const quality = state.mode==="mp3" ? "mp3" : state.quality;
+  const isPl = state.info?.type === "playlist";
+  try{
+    const payload = {url: state.url, quality, playlist: isPl};
+    if(!isPl){
+      const r = preRangeForDownload();
+      if(r.error){ showMsg(r.error); return; }
+      if(r.range){
+        payload.url = state.info.full_url || state.url;
+        payload.range_start = r.range[0];
+        payload.range_end = r.range[1];
+      }
+    }
+    const {job} = await api("/api/download", payload);
+    state.job = job;
+    $("previewCard").classList.add("hidden");
+    resetProgress();
+    $("progressCard").classList.remove("hidden");
+    startPolling();
+  }catch(err){ showMsg(err.message); }
+});
+
+function resetProgress(){
+  $("progressBody").classList.remove("hidden");
+  $("doneBody").classList.add("hidden");
+  $("pgStatus").textContent = "Préparation…";
+  $("pgTitle").textContent = state.info?.title || "";
+  $("pgPct").textContent = "0%";
+  $("pgBar").classList.add("indeterminate");
+  $("pgBar").firstElementChild.style.width = "0";
+  $("pgSpeed").textContent = "—"; $("pgEta").textContent = "—";
+  $("pgItem").classList.add("hidden");
+  spark.samples = []; spark.peak = 0;
+  $("pgNow").textContent = "—"; $("pgSize").textContent = "—"; $("pgAvg").textContent = "—"; $("pgPeak").textContent = "—";
+  requestAnimationFrame(drawSpark);
+}
+function startPolling(){ stopPolling(); state.timer = setInterval(poll, 700); poll(); }
+function stopPolling(){ if(state.timer) clearInterval(state.timer); state.timer = null; }
+
+async function poll(){
+  let j;
+  try{ j = await api(`/api/job/${state.job}`); }catch(err){ stopPolling(); showMsg(err.message); return; }
+  const bar = $("pgBar");
+  if(j.status==="downloading"){
+    $("pgStatus").textContent = "Téléchargement…";
+    bar.classList.remove("indeterminate");
+    bar.firstElementChild.style.width = j.percent+"%";
+    $("pgPct").textContent = Math.floor(j.percent)+"%";
+    $("pgSpeed").textContent = fmtSpeed(j.speed);
+    $("pgEta").textContent = j.eta!=null ? fmtDur(j.eta) : "—";
+    pushSpark(j);
+  }else if(j.status==="processing"){
+    $("pgStatus").textContent = state.mode==="mp3" ? "Conversion en MP3…" : "Assemblage vidéo + son…";
+    bar.classList.add("indeterminate");
+    $("pgPct").textContent = "";
+  }
+  if(j.title) $("pgTitle").textContent = j.title;
+  if(j.total>1){
+    $("pgItem").classList.remove("hidden");
+    $("pgItem").innerHTML = `Vidéo <b>${j.index}/${j.total}</b>`;
+  }
+  if(j.status==="done"){ stopPolling(); renderDone(j); }
+  if(j.status==="error"){
+    stopPolling();
+    $("progressCard").classList.add("hidden");
+    $("previewCard").classList.remove("hidden");
+    showMsg(j.error || "Le téléchargement a échoué.");
+  }
+}
+
+function renderDone(j){
+  $("progressBody").classList.add("hidden");
+  $("doneBody").classList.remove("hidden");
+  $("doneTitle").textContent = j.files.length>1 ? `${j.files.length} fichiers téléchargés` : "Téléchargement terminé";
+  $("files").innerHTML = "";
+  j.files.forEach(f => addFileRow(f));
+}
+
+/* ---------- Divers ---------- */
+async function openFolder(){ try{ await api("/api/open-folder", {}); }catch(err){ showMsg(err.message); } }
+$("openFolderTop").addEventListener("click", openFolder);
+$("openFolderDone").addEventListener("click", openFolder);
+$("newBtn").addEventListener("click", ()=>{
+  $("progressCard").classList.add("hidden");
+  $("url").value = ""; $("url").dispatchEvent(new Event("input")); $("url").focus();
+  state.info = null;
+});
+
+/* =========================================================
+   Débit en direct (graphique)
+   ========================================================= */
+const spark = { samples: [], peak: 0 };
+function mbit(bps){ return (bps*8/1e6); }
+function fmtMbit(bps){ const v = mbit(bps); return (v>=100? v.toFixed(0) : v.toFixed(1)).replace(".", ",")+" Mbit/s"; }
+function fmtSize(b){
+  if(!b) return "—";
+  if(b>=1073741824) return (b/1073741824).toFixed(2).replace(".", ",")+" Go";
+  if(b>=1048576) return (b/1048576).toFixed(1).replace(".", ",")+" Mo";
+  return Math.round(b/1024)+" Ko";
+}
+function pushSpark(j){
+  const v = j.speed || 0;
+  spark.samples.push(v);
+  if(spark.samples.length > 90) spark.samples.shift();
+  spark.peak = Math.max(spark.peak, v);
+  const nz = spark.samples.filter(x=>x>0);
+  const avg = nz.length ? nz.reduce((a,b)=>a+b,0)/nz.length : 0;
+  $("pgNow").textContent = v ? `${fmtSpeed(v)} · ${fmtMbit(v)}` : "—";
+  $("pgAvg").textContent = avg ? fmtMbit(avg) : "—";
+  $("pgPeak").textContent = spark.peak ? fmtMbit(spark.peak) : "—";
+  $("pgSize").textContent = j.total_bytes ? `${fmtSize(j.downloaded)} / ${fmtSize(j.total_bytes)}` : fmtSize(j.downloaded);
+  drawSpark();
+}
+function drawSpark(){
+  const c = $("spark"); if(!c) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = c.clientWidth, h = c.clientHeight;
+  if(!w) return;
+  c.width = w*dpr; c.height = h*dpr;
+  const ctx = c.getContext("2d"); ctx.scale(dpr,dpr); ctx.clearRect(0,0,w,h);
+  // lignes guides
+  ctx.strokeStyle = "#EEEEF0"; ctx.lineWidth = 1;
+  [0.33,0.66].forEach(f=>{ ctx.beginPath(); ctx.moveTo(0,Math.round(h*f)+.5); ctx.lineTo(w,Math.round(h*f)+.5); ctx.stroke(); });
+  const d = spark.samples; if(d.length < 2) return;
+  const max = Math.max(...d, 1)*1.15, n = 90;
+  const x = i => (i + (n - d.length)) / (n-1) * w;
+  const y = v => h - 4 - (v/max)*(h-8);
+  ctx.beginPath(); ctx.moveTo(x(0), y(d[0]));
+  d.forEach((v,i)=>{ if(i) ctx.lineTo(x(i), y(v)); });
+  ctx.strokeStyle = "#E3262E"; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.stroke();
+  ctx.lineTo(x(d.length-1), h); ctx.lineTo(x(0), h); ctx.closePath();
+  const g = ctx.createLinearGradient(0,0,0,h); g.addColorStop(0,"rgba(227,38,46,.18)"); g.addColorStop(1,"rgba(227,38,46,0)");
+  ctx.fillStyle = g; ctx.fill();
+  const lx = x(d.length-1), ly = y(d[d.length-1]);
+  ctx.beginPath(); ctx.arc(lx, ly, 3.5, 0, Math.PI*2); ctx.fillStyle = "#E3262E"; ctx.fill();
+}
+window.addEventListener("resize", drawSpark);
+
+/* =========================================================
+   Liste des fichiers + bouton Découper
+   ========================================================= */
+function addFileRow(f, container){
+  container = container || $("files");
+  const row = document.createElement("div");
+  row.className = "file";
+  row.innerHTML = `<span class="file-name" title="${esc(f.name)}">${esc(f.name)}</span>
+    <button type="button" class="cut-btn">Découper</button>
+    <a href="${f.url}">Enregistrer</a>`;
+  row.querySelector(".cut-btn").addEventListener("click", ()=>openTrim(f));
+  container.appendChild(row);
+}
+
+/* =========================================================
+   Découpage : timeline à deux poignées
+   ========================================================= */
+const trim = { file:null, media:null, dur:0, start:0, end:0, mode:"fast", previewing:false, timer:null, stripToken:0 };
+const MIN_GAP = 0.2;
+
+function fmtT(t){
+  if(!isFinite(t)) t = 0;
+  t = Math.max(0, t);
+  const h = Math.floor(t/3600), m = Math.floor((t%3600)/60), s = t%60;
+  const ss = s.toFixed(1).padStart(4,"0");
+  return h ? `${h}:${String(m).padStart(2,"0")}:${ss}` : `${m}:${ss}`;
+}
+function parseT(str){
+  str = String(str).trim().replace(",", ".");
+  if(!str) return NaN;
+  const parts = str.split(":").map(Number);
+  if(parts.some(isNaN)) return NaN;
+  return parts.reduce((acc,v)=>acc*60+v, 0);
+}
+
+function openTrim(f){
+  trim.file = f;
+  const isAudio = f.kind === "audio";
+  const v = $("trimVideo"), a = $("trimAudio");
+  [v,a].forEach(m=>{ m.pause(); m.removeAttribute("src"); m.load(); });
+  trim.media = isAudio ? a : v;
+  v.classList.toggle("hidden", isAudio);
+  a.classList.toggle("hidden", !isAudio);
+  $("player").classList.toggle("audio", isAudio);
+  $("trimName").textContent = f.name;
+  $("cutResult").classList.add("hidden"); $("cutResult").innerHTML = "";
+  $("cutProgress").classList.add("hidden");
+  $("cutBtn").disabled = false;
+  setCutMode(trim.mode);
+  trim.media.src = f.media;
+  trim.media.onloadedmetadata = () => {
+    trim.dur = trim.media.duration || 0;
+    trim.start = 0; trim.end = trim.dur;
+    renderTicks(); renderTrim();
+    buildStrip(isAudio);
+  };
+  const card = $("trimCard");
+  card.classList.remove("hidden");
+  card.scrollIntoView({behavior:"smooth", block:"start"});
+}
+$("trimClose").addEventListener("click", ()=>{
+  trim.media && trim.media.pause();
+  $("trimCard").classList.add("hidden");
+});
+
+function pct(t){ return trim.dur ? (t/trim.dur*100) : 0; }
+function renderTrim(){
+  const ps = pct(trim.start), pe = pct(trim.end);
+  $("hStart").style.left = ps+"%";
+  $("hEnd").style.left = pe+"%";
+  $("tlSel").style.left = ps+"%"; $("tlSel").style.width = (pe-ps)+"%";
+  $("shadeL").style.width = ps+"%";
+  $("shadeR").style.width = (100-pe)+"%";
+  $("bStart").textContent = fmtT(trim.start);
+  $("bEnd").textContent = fmtT(trim.end);
+  if(document.activeElement !== $("tStart")) $("tStart").value = fmtT(trim.start);
+  if(document.activeElement !== $("tEnd")) $("tEnd").value = fmtT(trim.end);
+  $("tDur").textContent = fmtT(trim.end - trim.start);
+  $("hStart").setAttribute("aria-valuetext", fmtT(trim.start));
+  $("hEnd").setAttribute("aria-valuetext", fmtT(trim.end));
+  // évite que les bulles se chevauchent quand les poignées sont proches
+  const close = (pe - ps) < 14;
+  let sx = close ? -100 : -50, ex = close ? 0 : -50;
+  if(ps < 8) sx = Math.max(sx, -15);        // bulle collée au bord gauche
+  if(pe > 92) ex = Math.min(ex, -85);       // bulle collée au bord droit
+  $("bStart").style.transform = `translateX(${sx}%)`;
+  $("bEnd").style.transform = `translateX(${ex}%)`;
+}
+function renderTicks(){
+  const n = 5;
+  $("tlTicks").innerHTML = Array.from({length:n+1}, (_,i)=>{
+    const t = trim.dur*i/n;
+    return `<span style="left:${i/n*100}%">${fmtT(t).replace(/\.\d$/,"")}</span>`;
+  }).join("");
+}
+function setStart(t, seek=true){
+  trim.start = Math.min(Math.max(0, t), trim.end - MIN_GAP);
+  renderTrim();
+  if(seek && trim.media) trim.media.currentTime = trim.start;
+}
+function setEnd(t, seek=true){
+  trim.end = Math.max(Math.min(trim.dur, t), trim.start + MIN_GAP);
+  renderTrim();
+  if(seek && trim.media) trim.media.currentTime = trim.end;
+}
+
+/* Glisser les poignées */
+function timeFromEvent(e){
+  const r = $("tlTrack").getBoundingClientRect();
+  const x = Math.min(Math.max(e.clientX - r.left, 0), r.width);
+  return x / r.width * trim.dur;
+}
+function makeDraggable(handle, setter){
+  handle.addEventListener("pointerdown", (e)=>{
+    if(!trim.dur) return;
+    e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+    handle.classList.add("dragging");
+    handle.focus({preventScroll:true});
+    trim.media.pause(); trim.previewing = false;
+    const move = (ev)=> setter(timeFromEvent(ev));
+    const up = ()=>{
+      handle.classList.remove("dragging");
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", up);
+      handle.removeEventListener("pointercancel", up);
+    };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", up);
+    handle.addEventListener("pointercancel", up);
+  });
+  handle.addEventListener("keydown", (e)=>{
+    if(!trim.dur) return;
+    const step = e.shiftKey ? 1 : 0.1;
+    const cur = handle.id === "hStart" ? trim.start : trim.end;
+    if(e.key === "ArrowLeft"){ e.preventDefault(); setter(cur - step); }
+    if(e.key === "ArrowRight"){ e.preventDefault(); setter(cur + step); }
+  });
+}
+makeDraggable($("hStart"), setStart);
+makeDraggable($("hEnd"), setEnd);
+
+/* Clic sur la bande = déplacer la lecture */
+$("tlTrack").addEventListener("pointerdown", (e)=>{
+  if(!trim.dur) return;
+  trim.media.currentTime = timeFromEvent(e);
+});
+
+/* Tête de lecture */
+function onTime(){
+  if(!trim.dur) return;
+  $("tlHead").style.left = pct(trim.media.currentTime)+"%";
+  if(trim.previewing && trim.media.currentTime >= trim.end){
+    trim.media.pause(); trim.previewing = false;
+  }
+}
+$("trimVideo").addEventListener("timeupdate", onTime);
+$("trimAudio").addEventListener("timeupdate", onTime);
+$("trimVideo").addEventListener("seeked", onTime);
+$("trimAudio").addEventListener("seeked", onTime);
+
+/* Saisie manuelle */
+function bindField(input, setter, getter){
+  const apply = ()=>{
+    const t = parseT(input.value);
+    if(isNaN(t)){ input.value = fmtT(getter()); return; }
+    setter(t);
+    input.value = fmtT(getter());
+  };
+  input.addEventListener("change", apply);
+  input.addEventListener("keydown", (e)=>{ if(e.key==="Enter"){ e.preventDefault(); apply(); input.blur(); } });
+  input.addEventListener("blur", ()=>{ input.value = fmtT(getter()); });
+}
+bindField($("tStart"), setStart, ()=>trim.start);
+bindField($("tEnd"), setEnd, ()=>trim.end);
+$("setStart").addEventListener("click", ()=> setStart(trim.media.currentTime, false));
+$("setEnd").addEventListener("click", ()=> setEnd(trim.media.currentTime, false));
+
+/* Aperçu de l'extrait */
+$("previewCut").addEventListener("click", ()=>{
+  if(!trim.dur) return;
+  trim.media.currentTime = trim.start;
+  trim.previewing = true;
+  trim.media.play();
+});
+
+/* Miniatures de la vidéo dans la timeline */
+async function buildStrip(isAudio){
+  const strip = $("tlStrip");
+  const token = ++trim.stripToken;
+  const n = Math.max(6, Math.min(14, Math.round($("tlTrack").clientWidth / 64)));
+  strip.className = "tl-strip" + (isAudio ? " audio" : "");
+  strip.innerHTML = Array.from({length:n}, ()=>"<div></div>").join("");
+  if(isAudio){
+    // simple décor « forme d'onde » pour les fichiers audio
+    strip.innerHTML = '<div class="tl-wave">' + Array.from({length:80}, (_,i)=>{
+      const h = 20 + Math.abs(Math.sin(i*1.7) * Math.cos(i*.37)) * 70;
+      return `<i style="height:${h}%"></i>`;
+    }).join("") + "</div>";
+    return;
+  }
+  const v = document.createElement("video");
+  v.muted = true; v.preload = "auto"; v.src = trim.file.media;
+  await new Promise(r=>{ v.onloadeddata = r; v.onerror = r; });
+  const c = document.createElement("canvas");
+  c.width = 160; c.height = 90;
+  const ctx = c.getContext("2d");
+  const cells = strip.children;
+  for(let i=0; i<n; i++){
+    if(token !== trim.stripToken) return;          // un autre fichier a été ouvert
+    await new Promise(r=>{
+      const done = ()=>{ v.removeEventListener("seeked", done); r(); };
+      v.addEventListener("seeked", done);
+      v.currentTime = Math.min(trim.dur - 0.1, (i + 0.5) * trim.dur / n);
+      setTimeout(done, 2500);
+    });
+    try{
+      ctx.drawImage(v, 0, 0, c.width, c.height);
+      cells[i].style.backgroundImage = `url(${c.toDataURL("image/jpeg", .6)})`;
+    }catch{}
+  }
+  v.removeAttribute("src"); v.load();
+}
+
+/* Mode rapide / précis */
+function setCutMode(m){
+  trim.mode = m;
+  [...$("cutSeg").children].forEach(b=>b.classList.toggle("active", b.dataset.m===m));
+  $("cutNote").textContent = m === "fast"
+    ? "Instantané, sans perte de qualité. La coupe peut se décaler de 1 à 2 secondes (elle se cale sur l'image clé la plus proche)."
+    : "Coupe à l'image près. Plus lent car la vidéo est réencodée (quelques secondes à quelques minutes selon la longueur).";
+}
+$("cutSeg").addEventListener("click", (e)=>{ const b = e.target.closest("button"); if(b) setCutMode(b.dataset.m); });
+
+/* Lancer le découpage */
+$("cutBtn").addEventListener("click", async ()=>{
+  if(!trim.file || !trim.dur) return;
+  hideMsg();
+  trim.media.pause();
+  $("cutBtn").disabled = true;
+  $("cutProgress").classList.remove("hidden");
+  $("cutResult").classList.add("hidden");
+  const bar = $("cutBar");
+  bar.classList.toggle("indeterminate", trim.mode === "fast");
+  bar.firstElementChild.style.width = "0";
+  $("cutStatus").textContent = trim.mode === "fast" ? "Découpage…" : "Réencodage… 0%";
+  try{
+    const {job} = await api("/api/cut", {job: trim.file.job, n: trim.file.n, start: trim.start, end: trim.end, mode: trim.mode});
+    clearInterval(trim.timer);
+    trim.timer = setInterval(async ()=>{
+      let j;
+      try{ j = await api(`/api/job/${job}`); }catch(err){ clearInterval(trim.timer); cutFail(err.message); return; }
+      if(trim.mode === "precise"){
+        bar.firstElementChild.style.width = j.percent + "%";
+        $("cutStatus").textContent = `Réencodage… ${Math.floor(j.percent)}%`;
+      }
+      if(j.status === "done"){
+        clearInterval(trim.timer);
+        bar.classList.remove("indeterminate"); bar.firstElementChild.style.width = "100%";
+        $("cutStatus").textContent = "Extrait prêt ✓ (enregistré dans ton dossier « Telechargements »)";
+        $("cutResult").innerHTML = "";
+        j.files.forEach(f=>{ addFileRow(f, $("cutResult")); addFileRow(f, $("files")); });
+        $("cutResult").classList.remove("hidden");
+        $("cutBtn").disabled = false;
+      }
+      if(j.status === "error"){ clearInterval(trim.timer); cutFail(j.error); }
+    }, 500);
+  }catch(err){ cutFail(err.message); }
+});
+function cutFail(m){
+  $("cutProgress").classList.add("hidden");
+  $("cutBtn").disabled = false;
+  showMsg(m || "Le découpage a échoué.");
+  $("msg").scrollIntoView({behavior:"smooth", block:"center"});
+}
+
+/* =========================================================
+   Connexion : ping en continu + test complet
+   ========================================================= */
+function pingClass(ms){ return ms < 60 ? "good" : ms < 150 ? "mid" : "bad"; }
+async function refreshPing(){
+  if(speed.running || speed.done) return;           // un vrai test est en cours ou déjà affiché
+  try{
+    const r = await fetch("/api/ping"); const j = await r.json();
+    if(!r.ok) throw 0;
+    $("vPing").textContent = fmtNum(j.ping); $("tPing").title = "Ping · " + verdictPing(j.ping);
+  }catch{ $("vPing").textContent = "—"; $("tPing").title = "Ping · hors ligne"; }
+}
+const speed = { running:false, id:null, timer:null, done:false };
+if(location.protocol !== "file:"){ setTimeout(refreshPing, 300); setInterval(refreshPing, 20000); }
+function verdictPing(ms){ return ms < 30 ? "Excellent" : ms < 60 ? "Très bon" : ms < 100 ? "Correct" : ms < 200 ? "Lent" : "Très lent"; }
+function verdictJitter(ms){ return ms < 5 ? "Très stable" : ms < 15 ? "Stable" : ms < 40 ? "Un peu instable" : "Instable"; }
+function verdictDown(m){
+  if(m >= 100) return "4K sans problème";
+  if(m >= 25) return "4K possible";
+  if(m >= 10) return "1080p fluide";
+  if(m >= 5) return "720p fluide";
+  if(m >= 2) return "480p conseillé";
+  return "Très faible";
+}
+function verdictUp(m){ return m >= 20 ? "Idéal pour publier" : m >= 5 ? "Correct pour publier" : m >= 1 ? "Envois lents" : "Très faible"; }
+function fmtNum(v){ return v == null ? "—" : (v >= 100 ? v.toFixed(0) : v.toFixed(1)).replace(".", ","); }
+function setTile(id, active, p){
+  const t = $(id); t.classList.toggle("active", active); t.style.setProperty("--pct", (p||0)+"%");
+}
+
+async function startSpeedtest(){
+  if(speed.running) return;
+  speed.running = true;
+  $("speedBtn").disabled = true;
+  $("speedLabel").textContent = "Test…"; $("netSub").textContent = "Test en cours…";
+  ["vPing","vJitter","vDown","vUp"].forEach(id=>$(id).textContent = "—");
+  ["dPing","dJitter","dDown","dUp"].forEach(id=>$(id).textContent = "");
+  $("netMeta").innerHTML = "";
+  try{
+    const {id} = await api("/api/speedtest", {});
+    speed.id = id;
+    speed.timer = setInterval(pollSpeed, 300);
+  }catch(err){ endSpeed(err.message); }
+}
+async function pollSpeed(){
+  let s;
+  try{ s = await api(`/api/speedtest/${speed.id}`); }catch(err){ endSpeed(err.message); return; }
+  setTile("tPing", s.phase === "ping", 60);
+  setTile("tJitter", s.phase === "ping", 60);
+  setTile("tDown", s.phase === "download", s.phase_pct);
+  setTile("tUp", s.phase === "upload", s.phase_pct);
+  if(s.ping != null){ $("vPing").textContent = fmtNum(s.ping); $("dPing").textContent = verdictPing(s.ping); $("tPing").title = "Ping · " + verdictPing(s.ping); }
+  if(s.jitter != null){ $("vJitter").textContent = fmtNum(s.jitter); $("dJitter").textContent = verdictJitter(s.jitter); $("tJitter").title = "Gigue · " + verdictJitter(s.jitter); }
+  if(s.phase === "download") $("vDown").textContent = fmtNum(s.live);
+  if(s.download != null){ $("vDown").textContent = fmtNum(s.download); $("dDown").textContent = verdictDown(s.download); $("tDown").title = "Débit descendant · " + verdictDown(s.download); }
+  if(s.phase === "upload") $("vUp").textContent = fmtNum(s.live);
+  if(s.upload != null){ $("vUp").textContent = fmtNum(s.upload); $("dUp").textContent = verdictUp(s.upload); $("tUp").title = "Débit montant · " + verdictUp(s.upload); }
+  const m = s.meta || {};
+  const bits = [];
+  if(m.isp) bits.push(`<span>Opérateur <b>${esc(m.isp)}</b></span>`);
+  if(m.ip) bits.push(`<span>IP <b>${esc(m.ip)}</b></span>`);
+  if(m.location) bits.push(`<span>Localisation <b>${esc(m.location)}</b></span>`);
+  if(m.server) bits.push(`<span>Serveur <b>${esc(m.server)}</b></span>`);
+  if(s.data_mb) bits.push(`<span>Données utilisées <b>${fmtNum(s.data_mb)} Mo</b></span>`);
+  $("netMeta").innerHTML = bits.join("");
+  const labels = {starting:"Démarrage…", ping:"Mesure du ping…", download:"Débit descendant…", upload:"Débit montant…"};
+  if(labels[s.phase]) $("netSub").textContent = labels[s.phase];
+  if(s.phase === "done"){
+    endSpeed();
+    $("netSub").textContent = "Dernier test à " + new Date().toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"}) + ".";
+    speed.done = true;
+  }
+  if(s.phase === "error") endSpeed(s.error);
+}
+function endSpeed(err){
+  clearInterval(speed.timer);
+  speed.running = false;
+  $("speedBtn").disabled = false;
+  $("speedLabel").textContent = "Test";
+  ["tPing","tJitter","tDown","tUp"].forEach(id=>setTile(id, false, 0));
+  if(err){ showMsg(err); $("netSub").textContent = "Test interrompu."; }
+}
+$("speedBtn").addEventListener("click", startSpeedtest);
+
+/* =========================================================
+   Partie à télécharger (avant le téléchargement)
+   Par défaut : du début à la fin = vidéo complète
+   ========================================================= */
+const pre = { dur:0, start:0, end:0 };
+function fmtShort(t){ return fmtT(t).replace(/\.0$/, ""); }
+function prePct(t){ return pre.dur ? t/pre.dur*100 : 0; }
+function isFull(){ return !pre.dur || (pre.start < 0.05 && pre.end > pre.dur - 0.05); }
+
+function renderPre(){
+  const ps = prePct(pre.start), pe = prePct(pre.end);
+  $("hPreStart").style.left = ps+"%";
+  $("hPreEnd").style.left = pe+"%";
+  $("preSel").style.left = ps+"%"; $("preSel").style.width = (pe-ps)+"%";
+  $("preShadeL").style.width = ps+"%"; $("preShadeR").style.width = (100-pe)+"%";
+  $("bPreStart").textContent = fmtShort(pre.start);
+  $("bPreEnd").textContent = fmtShort(pre.end);
+  const close = (pe-ps) < 16;
+  let sx = close ? -100 : -50, ex = close ? 0 : -50;
+  if(ps < 8) sx = Math.max(sx, -15);
+  if(pe > 92) ex = Math.min(ex, -85);
+  $("bPreStart").style.transform = `translateX(${sx}%)`;
+  $("bPreEnd").style.transform = `translateX(${ex}%)`;
+  if(document.activeElement !== $("rStartIn")) $("rStartIn").value = fmtShort(pre.start);
+  if(document.activeElement !== $("rEndIn")) $("rEndIn").value = fmtShort(pre.end);
+  const full = isFull();
+  $("rDur").textContent = full ? `${fmtShort(pre.dur)} (complète)` : fmtShort(pre.end - pre.start);
+  $("preReset").classList.toggle("hidden", full);
+  $("dlLabel").textContent = full ? "Télécharger" : `Télécharger l'extrait (${fmtShort(pre.end - pre.start)})`;
+}
+function preSetStart(t){ pre.start = Math.min(Math.max(0, t), pre.end - 0.5); renderPre(); }
+function preSetEnd(t){ pre.end = Math.max(Math.min(pre.dur, t), pre.start + 0.5); renderPre(); }
+
+function renderRange(info){
+  const box = $("rangeBox");
+  const show = info.type === "video";
+  box.classList.toggle("hidden", !show);
+  if(!show) return;
+  pre.dur = info.clip ? 0 : (info.duration || 0);
+  const banner = $("clipBanner");
+  banner.classList.add("hidden");
+  $("preTimeline").classList.toggle("hidden", !pre.dur);
+  $("preBg").style.backgroundImage = info.thumbnail ? `url("${info.thumbnail}")` : "";
+
+  if(pre.dur){
+    pre.start = 0; pre.end = pre.dur;
+    if(info.start_at && info.start_at < pre.dur - 1){
+      pre.start = info.start_at;
+      banner.classList.remove("hidden");
+      $("clipText").innerHTML = `Le lien partagé démarre à <b>${fmtShort(info.start_at)}</b> : le début est réglé sur ce moment. Ajuste la fin si tu veux, ou clique « Vidéo complète ».`;
+    }
+    const n = 5;
+    $("preTicks").innerHTML = Array.from({length:n+1}, (_,i)=>`<span style="left:${i/n*100}%">${fmtT(pre.dur*i/n).replace(/\.\d$/,"")}</span>`).join("");
+    renderPre();
+  }else{
+    // durée inconnue (ancien lien de clip, direct…) : saisie manuelle seulement
+    $("rStartIn").value = info.clip ? fmtShort(info.clip.start) : "0:00";
+    $("rEndIn").value = info.clip ? fmtShort(info.clip.end) : "";
+    $("preReset").classList.add("hidden");
+    $("dlLabel").textContent = "Télécharger";
+    updateManualDur();
+  }
+}
+function updateManualDur(){
+  const rs = parseT($("rStartIn").value), re = parseT($("rEndIn").value);
+  if(!isNaN(rs) && !isNaN(re) && re > rs) $("rDur").textContent = fmtShort(re - rs);
+  else $("rDur").textContent = (!isNaN(rs) && rs > 0) ? "jusqu'à la fin" : "vidéo complète";
+}
+
+/* Ce qu'on envoie au serveur : null = vidéo complète */
+function preRangeForDownload(){
+  if(pre.dur){
+    return isFull() ? {range:null} : {range:[pre.start, pre.end > pre.dur - 0.05 ? null : pre.end]};
+  }
+  const rs = parseT($("rStartIn").value), endTxt = $("rEndIn").value.trim(), re = parseT(endTxt);
+  if(isNaN(rs)) return {error:"Le début n'est pas valide (ex. 1:30)."};
+  if(endTxt && (isNaN(re) || re - rs < 0.5)) return {error:"La fin doit être après le début (ex. 2:15)."};
+  if(rs < 0.05 && !endTxt) return {range:null};
+  return {range:[rs, endTxt ? re : null]};
+}
+
+/* Glisser les poignées (même principe que la timeline de découpe) */
+function preTimeFromEvent(e){
+  const r = $("preTrack").getBoundingClientRect();
+  return Math.min(Math.max(e.clientX - r.left, 0), r.width) / r.width * pre.dur;
+}
+[["hPreStart", preSetStart, ()=>pre.start], ["hPreEnd", preSetEnd, ()=>pre.end]].forEach(([id, setter, getter])=>{
+  const h = $(id);
+  h.addEventListener("pointerdown", (e)=>{
+    if(!pre.dur) return;
+    e.preventDefault(); h.setPointerCapture(e.pointerId); h.classList.add("dragging"); h.focus({preventScroll:true});
+    const move = ev => setter(preTimeFromEvent(ev));
+    const up = ()=>{ h.classList.remove("dragging"); h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); };
+    h.addEventListener("pointermove", move); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+  });
+  h.addEventListener("keydown", (e)=>{
+    const step = e.shiftKey ? 10 : 1;
+    if(e.key === "ArrowLeft"){ e.preventDefault(); setter(getter() - step); }
+    if(e.key === "ArrowRight"){ e.preventDefault(); setter(getter() + step); }
+  });
+});
+/* Clic sur la bande : déplace la poignée la plus proche */
+$("preTrack").addEventListener("pointerdown", (e)=>{
+  if(!pre.dur) return;
+  const t = preTimeFromEvent(e);
+  Math.abs(t - pre.start) < Math.abs(t - pre.end) ? preSetStart(t) : preSetEnd(t);
+});
+$("preReset").addEventListener("click", ()=>{ pre.start = 0; pre.end = pre.dur; $("clipBanner").classList.add("hidden"); renderPre(); });
+
+/* Saisie manuelle */
+[["rStartIn", preSetStart, ()=>pre.start], ["rEndIn", preSetEnd, ()=>pre.end]].forEach(([id, setter, getter])=>{
+  const input = $(id);
+  const apply = ()=>{
+    if(!pre.dur){ const t = parseT(input.value); if(!isNaN(t)) input.value = fmtShort(t); updateManualDur(); return; }
+    const t = parseT(input.value);
+    if(!isNaN(t)) setter(t);
+    input.value = fmtShort(getter());
+  };
+  input.addEventListener("change", apply);
+  input.addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); apply(); input.blur(); } });
+  input.addEventListener("input", ()=>{ if(!pre.dur) updateManualDur(); });
+});
+</script>
+
+</body>
+</html>
