@@ -97,18 +97,36 @@ if (!RM) {
 if (ready) {
   document.documentElement.classList.add("anim");
   const {animate, inView, scroll} = M;
-  inView(".up", entry => {
-    const el = entry.target, down = entry.boundingClientRect.top > 0;
+  // Deux seuils (hystérésis) : apparaît à 12 % visible, ne disparaît qu'une fois complètement sorti.
+  // Sans ça, le glissement de l'apparition fait ressortir l'élément de l'écran → clignotement en boucle.
+  const show = (el, down) => {
     const sib = el.parentElement ? [...el.parentElement.children].filter(c => c.classList.contains("up")) : [];
     const delay = Math.min(sib.indexOf(el), 5) * 70;
     el.getAnimations().forEach(a => a.id === "rv" && a.cancel());
     const a = el.animate([{opacity:0, translate:`0 ${down ? 34 : -34}px`, filter:"blur(4px)"},{opacity:1, translate:"0 0", filter:"blur(0)"}], {duration:750, delay, easing:EASE, fill:"forwards"}); a.id = "rv";
-    return leave => {
-      const up = leave.boundingClientRect.top < 0;
-      el.getAnimations().forEach(x => x.id === "rv" && x.cancel());
-      const b = el.animate([{opacity:1, translate:"0 0"},{opacity:0, translate:`0 ${up ? -34 : 34}px`}], {duration:300, easing:"ease-in", fill:"forwards"}); b.id = "rv";
-    };
-  }, {amount:.12});
+  };
+  const hide = (el, up) => {
+    el.getAnimations().forEach(x => x.id === "rv" && x.cancel());
+    const b = el.animate([{opacity:1, translate:"0 0"},{opacity:0, translate:`0 ${up ? -34 : 34}px`}], {duration:300, easing:"ease-in", fill:"forwards"}); b.id = "rv";
+  };
+  // Position réelle dans la page (offsetTop ignore le glissement de l'animation) : aucune boucle possible.
+  const ups = $$(".up"), shown = new WeakSet();
+  const docTop = el => { let t = 0; for (let e = el; e; e = e.offsetParent) t += e.offsetTop; return t; };
+  const check = () => {
+    const vt = scrollY, vb = vt + innerHeight;
+    for (const el of ups) {
+      if (!el.offsetParent && getComputedStyle(el).position !== "fixed") continue;
+      const top = docTop(el), h = el.offsetHeight || 1, bot = top + h;
+      const vis = Math.max(0, Math.min(bot, vb) - Math.max(top, vt)) / Math.min(h, innerHeight);
+      if (!shown.has(el) && vis >= .12) { shown.add(el); show(el, top > vt); }
+      else if (shown.has(el) && vis <= 0) { shown.delete(el); hide(el, bot <= vt); }
+    }
+  };
+  let pend = 0;
+  const req = () => { if (!pend) pend = requestAnimationFrame(() => { pend = 0; check(); }); };
+  addEventListener("scroll", req, {passive:true}); addEventListener("resize", req);
+  new ResizeObserver(req).observe(document.body);
+  check();
   inView("#heroTitle", () => {
     $$("#heroTitle .ln>span").forEach((s,i) => s.animate([{transform:"translateY(110%) rotate(3deg)"},{transform:"none"}], {duration:950, delay:120 + i*120, easing:EASE, fill:"both"}));
     return () => $$("#heroTitle .ln>span").forEach(s => s.animate([{transform:"none"},{transform:"translateY(110%)"}], {duration:300, fill:"both"}));
