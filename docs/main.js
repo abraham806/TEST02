@@ -10,6 +10,35 @@ const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="
 const DEMO = "https://claude.ai/artifact/XsGQ8L7QZjoc9SLQyj13fW";
 const fmtF = n => n.toLocaleString("fr-FR").replace(/ | /g, " ");
 
+/* Déclencheur « à l'écran » stable, partagé par toutes les animations.
+   Mesure la position réelle dans la page (offsetTop), que les animations ne déplacent jamais,
+   et utilise deux seuils : on démarre quand `amount` de l'élément est visible, on n'arrête
+   qu'une fois l'élément complètement sorti. Plus de boucle ni de clignotement au bord de l'écran. */
+const watchView = (() => {
+  const items = [];
+  const docTop = el => { let t = 0; for (let e = el; e; e = e.offsetParent) t += e.offsetTop; return t; };
+  const check = () => {
+    const vt = scrollY, vb = vt + innerHeight;
+    for (const it of items) {
+      const el = it.el; if (!el.isConnected || !el.offsetParent) continue;
+      const top = docTop(el), h = el.offsetHeight || 1, bot = top + h;
+      const vis = Math.max(0, Math.min(bot, vb) - Math.max(top, vt)) / Math.min(h, innerHeight);
+      if (!it.on && vis >= it.amount) { it.on = true; it.leave = it.enter({target:el, from:top > vt ? "bas" : "haut"}); }
+      else if (it.on && vis <= 0) { it.on = false; typeof it.leave === "function" && it.leave({target:el, to:bot <= vt ? "haut" : "bas"}); }
+    }
+  };
+  let pend = 0;
+  const req = () => { if (!pend) pend = requestAnimationFrame(() => { pend = 0; check(); }); };
+  addEventListener("scroll", req, {passive:true}); addEventListener("resize", req);
+  addEventListener("load", req);
+  new ResizeObserver(req).observe(document.documentElement);
+  return (target, enter, {amount = .12} = {}) => {
+    const els = typeof target === "string" ? $$(target) : target instanceof Element ? [target] : [...target];
+    els.forEach(el => items.push({el, enter, amount, on:false, leave:null}));
+    req();
+  };
+})();
+
 /* =============== Contenu =============== */
 const TESTI = [
   {i:"AD", bg:"#0F0F10", n:"Aïcha D.", r:"Monteuse vidéo", q:"Cette plateforme a réuni tous mes téléchargements au même endroit : suivre chaque fichier est devenu facile, et je prépare mes contenus plus vite, sans perdre de temps sur des sites pleins de pubs."},
@@ -104,30 +133,19 @@ if (ready) {
     const delay = Math.min(sib.indexOf(el), 5) * 70;
     el.getAnimations().forEach(a => a.id === "rv" && a.cancel());
     const a = el.animate([{opacity:0, translate:`0 ${down ? 34 : -34}px`, filter:"blur(4px)"},{opacity:1, translate:"0 0", filter:"blur(0)"}], {duration:750, delay, easing:EASE, fill:"forwards"}); a.id = "rv";
+    el.querySelectorAll("[data-count]").forEach(c => {
+      const to = +c.dataset.count, dec = +c.dataset.dec || 0, fmt = v => v.toFixed(dec).replace(".", ",");
+      c._cnt && c._cnt.stop && c._cnt.stop();
+      c._cnt = animate(0, to, {duration:1.5, delay:delay / 1000, easing:[.2,.8,.2,1], onUpdate:v => c.textContent = fmt(v)});
+    });
   };
   const hide = (el, up) => {
     el.getAnimations().forEach(x => x.id === "rv" && x.cancel());
     const b = el.animate([{opacity:1, translate:"0 0"},{opacity:0, translate:`0 ${up ? -34 : 34}px`}], {duration:300, easing:"ease-in", fill:"forwards"}); b.id = "rv";
+    el.querySelectorAll("[data-count]").forEach(c => { c._cnt && c._cnt.stop && c._cnt.stop(); c.textContent = (0).toFixed(+c.dataset.dec || 0); });
   };
-  // Position réelle dans la page (offsetTop ignore le glissement de l'animation) : aucune boucle possible.
-  const ups = $$(".up"), shown = new WeakSet();
-  const docTop = el => { let t = 0; for (let e = el; e; e = e.offsetParent) t += e.offsetTop; return t; };
-  const check = () => {
-    const vt = scrollY, vb = vt + innerHeight;
-    for (const el of ups) {
-      if (!el.offsetParent && getComputedStyle(el).position !== "fixed") continue;
-      const top = docTop(el), h = el.offsetHeight || 1, bot = top + h;
-      const vis = Math.max(0, Math.min(bot, vb) - Math.max(top, vt)) / Math.min(h, innerHeight);
-      if (!shown.has(el) && vis >= .12) { shown.add(el); show(el, top > vt); }
-      else if (shown.has(el) && vis <= 0) { shown.delete(el); hide(el, bot <= vt); }
-    }
-  };
-  let pend = 0;
-  const req = () => { if (!pend) pend = requestAnimationFrame(() => { pend = 0; check(); }); };
-  addEventListener("scroll", req, {passive:true}); addEventListener("resize", req);
-  new ResizeObserver(req).observe(document.body);
-  check();
-  inView("#heroTitle", () => {
+  watchView(".up", ({target, from}) => { show(target, from === "bas"); return ({to}) => hide(target, to === "haut"); });
+  watchView("#heroTitle", () => {
     $$("#heroTitle .ln>span").forEach((s,i) => s.animate([{transform:"translateY(110%) rotate(3deg)"},{transform:"none"}], {duration:950, delay:120 + i*120, easing:EASE, fill:"both"}));
     return () => $$("#heroTitle .ln>span").forEach(s => s.animate([{transform:"none"},{transform:"translateY(110%)"}], {duration:300, fill:"both"}));
   });
@@ -135,14 +153,9 @@ if (ready) {
   scroll(animate("#browser", {transform:["rotateX(22deg) scale(.9) translateY(30px)","rotateX(0deg) scale(1) translateY(0)"]}, {ease:"linear"}), {target:$("#browser"), offset:["start end","start 0.3"]});
   $$(".gtext").forEach(t => scroll(p => t.style.backgroundPosition = `${100 - p*100}% 0`, {target:t, offset:["start end","end start"]}));
   { const ls = $$("#word .wi>span"); scroll(p => ls.forEach((l,i) => { const q = Math.min(1, Math.max(0, p * 1.8 - i * .12)); l.style.transform = `translateY(${(1-q)*70}%)`; l.style.opacity = .25 + q * .75; }), {target:$("footer"), offset:["start end","end end"]}); }
-  inView("[data-count]", entry => {
-    const el = entry.target, to = +el.dataset.count, dec = +el.dataset.dec || 0;
-    const fmt = v => v.toFixed(dec).replace(".", ",");
-    const c = animate(0, to, {duration:1.5, easing:[.2,.8,.2,1], onUpdate:v => el.textContent = fmt(v)});
-    return () => { c.stop && c.stop(); el.textContent = fmt(0); };
-  }, {amount:.6});
+  // compteurs : suivent l'apparition de leur carte (voir show / hide plus haut)
 }
-const replay = (el, on, off, amount = .35) => { if (!el) return; if (!ready) { on(); return; } M.inView(el, () => { on(); return off; }, {amount}); };
+const replay = (el, on, off, amount = .35) => { if (!el) return; if (!ready) { on(); return; } watchView(el, () => { on(); return off; }, {amount}); };
 
 /* =============== Capture : scénario humain — clic, clic droit, Coller, Analyser =============== */
 {
@@ -355,7 +368,7 @@ replay($("#anPanel"), () => $("#anPanel").classList.add("in"), () => $("#anPanel
 {
   const play = c => { c.classList.add("hov"); clearTimeout(c._t); c._t = setTimeout(() => c.classList.remove("hov"), 2600); };
   $$(".stat").forEach(c => c.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") play(c); }));
-  if (!HOVER && ready) M.inView(".stat", entry => { setTimeout(() => play(entry.target), 500); return () => {}; }, {amount:.7});
+  if (!HOVER && ready) watchView(".stat", ({target}) => { setTimeout(() => play(target), 500); }, {amount:.7});
 }
 
 /* =============== Carte 4K : comparaison avant / après =============== */
@@ -402,7 +415,7 @@ replay($("#anPanel"), () => $("#anPanel").classList.add("in"), () => $("#anPanel
   };
   requestAnimationFrame(loop);
   // sur mobile, le balayage se lance aussi quand la carte apparaît
-  if (!HOVER && ready) M.inView(card, () => { sweep = performance.now() + 400; return () => {}; }, {amount:.7});
+  if (!HOVER && ready) watchView(card, () => { sweep = performance.now() + 400; }, {amount:.7});
 }
 
 /* =============== Carte 100 % local : les fichiers arrivent dans le dossier du PC =============== */
@@ -479,7 +492,7 @@ replay($("#anPanel"), () => $("#anPanel").classList.add("in"), () => $("#anPanel
   opts.forEach((o,k) => { o.addEventListener("click", () => set(k)); o.addEventListener("pointerenter", () => HOVER && set(k)); });
   $(".modes").addEventListener("pointerenter", () => paused = true);
   $(".modes").addEventListener("pointerleave", () => { paused = false; t0 = performance.now(); });
-  if (ready) M.inView(".modes", () => { inview = true; set(0); return () => inview = false; }, {amount:.3});
+  if (ready) watchView(".modes", () => { inview = true; set(0); return () => inview = false; }, {amount:.3});
   // qualité qui défile dans le mode « vidéo »
   const qs = $$("#mqrow span"); let qi = 0;
   // poignées de l'extrait qui respirent
