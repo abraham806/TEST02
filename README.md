@@ -3,7 +3,7 @@
 Téléchargeur vidéo / MP3 local : colle un lien, choisis la partie et la qualité, découpe le fichier, teste ta connexion.
 
 ## Aperçu en ligne
-**https://abraham806.github.io/recup/** : la page d'accueil et la page de téléchargement
+**https://abraham806.github.io/TEST02/** : la page d'accueil et la page de téléchargement
 en mode démo (le serveur est simulé, aucune vraie vidéo n'est téléchargée).
 Les fichiers de cet aperçu sont dans `docs/`.
 
